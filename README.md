@@ -60,7 +60,7 @@ links: # all optional
   code: https://github.com/Flavioce1/my-project
   demo: https://example.com
   writeup: https://example.com/post
-pipeline: # the data flow drawn in the thumbnail, 2 to 6 short steps
+pipeline: # the data flow drawn in the thumbnail: 2 to 6 steps, 12 characters at most each
   - label: input
   - label: model
   - label: filter

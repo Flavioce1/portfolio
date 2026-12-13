@@ -25,7 +25,7 @@ const projects = defineCollection({
       .default({}),
     /** The data flow drawn in the thumbnail: 2 to 6 short steps. */
     pipeline: z
-      .array(z.object({ label: z.string().max(13), gate: z.boolean().default(false) }))
+      .array(z.object({ label: z.string().max(12), gate: z.boolean().default(false) }))
       .min(2)
       .max(6),
     /** Text alternative of the thumbnail. */

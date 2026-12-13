@@ -8,7 +8,7 @@ tags: [Next.js, TypeScript, PostgreSQL, Drizzle ORM]
 pipeline:
   - label: prescription
   - label: calculator
-  - label: lens category
+  - label: category
 thumbAlt: 'Data flow of Lensquiv: a prescription goes through the category calculator, which returns the insurer lens category for each eye.'
 todo:
   - 'Confirm this description: the repository README still describes the earlier lens-equivalence reference'

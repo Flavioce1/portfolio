@@ -10,7 +10,7 @@ links:
 pipeline:
   - label: 918 records
   - label: cleaning
-  - label: preprocessing
+  - label: preprocess
   - label: 3 models
   - label: evaluation
 thumbAlt: 'Data flow of the project: 918 patient records are cleaned and preprocessed, three models are trained, then compared.'

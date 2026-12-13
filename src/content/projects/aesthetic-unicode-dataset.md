@@ -8,7 +8,7 @@ tags: [Python, JSON, CSV, Unicode]
 links:
   code: https://github.com/Flavioce1/aesthetic-unicode-dataset
 pipeline:
-  - label: ItemList data
+  - label: ItemList
   - label: build.py
   - label: JSON · CSV
 thumbAlt: 'Data flow of the dataset: a Python build script reads structured ItemList data and writes the JSON and CSV files.'
