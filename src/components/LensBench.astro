@@ -1,0 +1,89 @@
+---
+// Parallel rays refracted by a biconvex lens, drawn as SVG at build time.
+// This static picture is the whole component when JavaScript is off or when
+// the visitor asked for reduced motion. With `island`, src/scripts/lens.ts
+// takes over once the picture is visible and lets the lens follow the pointer.
+import { lensOutline, toPoints, traceBench, type Bench } from '../lib/optics'
+
+interface Props {
+  /** Geometry overrides. Units are those of the viewBox. */
+  bench?: Partial<Bench>
+  /** Load the animation by itself when the picture scrolls into view. */
+  island?: boolean
+  /** Must be unique on the page when the component is used twice. */
+  id?: string
+}
+
+const defaults: Bench = {
+  width: 480,
+  height: 120,
+  lens: { cx: 150, cy: 60, radius: 120, aperture: 42, edge: 2, index: 1.5 },
+  rays: 9,
+  axisY: 60,
+  spread: 30,
+}
+
+const { bench: overrides = {}, island = true, id = 'lens-bench' } = Astro.props
+const bench: Bench = { ...defaults, ...overrides, lens: { ...defaults.lens, ...overrides.lens } }
+const paths = traceBench(bench)
+---
+
+<svg
+  class="lens-bench"
+  id={id}
+  viewBox={`0 0 ${bench.width} ${bench.height}`}
+  role="img"
+  aria-label="Parallel light rays bent by a biconvex lens. They meet near its focal point, then spread out again."
+  data-island={island ? 'lens' : undefined}
+  data-bench={JSON.stringify(bench)}
+>
+  <defs>
+    <!-- Fades the rays in on the left and out on the right. -->
+    <linearGradient
+      id={`${id}-fade`}
+      gradientUnits="userSpaceOnUse"
+      x1="0"
+      y1="0"
+      x2={bench.width}
+      y2="0"
+    >
+      <stop offset="0" stop-color="currentColor" stop-opacity="0"></stop>
+      <stop offset="0.14" stop-color="currentColor" stop-opacity="0.85"></stop>
+      <stop offset="0.8" stop-color="currentColor" stop-opacity="0.85"></stop>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+    </linearGradient>
+  </defs>
+  <line class="axis" x1="0" y1={bench.axisY} x2={bench.width} y2={bench.axisY}></line>
+  <g class="rays" fill="none" stroke={`url(#${id}-fade)`} stroke-width="1">
+    {paths.map((path) => (
+      <polyline points={toPoints(path)} />
+    ))}
+  </g>
+  <path class="glass" d={lensOutline(bench.lens)}></path>
+</svg>
+
+<style>
+  .lens-bench {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: hidden;
+    color: var(--accent);
+  }
+  .axis {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+    vector-effect: non-scaling-stroke;
+  }
+  /* The script may add or remove rays, so these rules must reach new elements too. */
+  .rays :global(polyline) {
+    vector-effect: non-scaling-stroke;
+  }
+  .glass {
+    fill: color-mix(in srgb, var(--accent) 9%, transparent);
+    stroke: var(--accent);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+</style>

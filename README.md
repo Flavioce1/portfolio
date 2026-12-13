@@ -25,6 +25,7 @@ npm run dev      # http://localhost:4321
 npm run build    # production build in dist/
 npm run preview  # serve the production build
 npm run check    # type-check the project
+npm test         # unit tests
 ```
 
 Set `SITE_URL` to the public address when building for production (for example
@@ -43,6 +44,8 @@ Open Graph image.
 | `src/content.config.ts`                          | The schema of each collection                      |
 | `src/pages/`                                     | Pages and generated files (`og.png`, `robots.txt`) |
 | `src/components/`, `src/layouts/`, `src/styles/` | Markup and styles                                  |
+| `src/lib/`                                       | Pure functions: build info, ray tracing            |
+| `src/scripts/`                                   | Browser code of the animations                     |
 
 ## Add a project
 
@@ -83,6 +86,19 @@ todo:
 ```
 
 The CV link in the header appears once `public/cv.pdf` exists. Without the file, the link is left out.
+
+## Animations
+
+Each animation is a static SVG drawn at build time, plus a small script that is fetched only when
+the picture scrolls into view. Visitors who ask for reduced motion keep the static picture and the
+script is never downloaded. Every animation also runs alone on `/lab`, with its settings exposed.
+
+| Animation     | Where        | Code                                                              |
+| ------------- | ------------ | ----------------------------------------------------------------- |
+| Lens and rays | Home, header | `src/lib/optics.ts` (Snell's law), `src/scripts/lens.ts` (motion) |
+
+To add one: write its script in `src/scripts/` with an exported `mount(element)` function, register
+it in `src/scripts/islands.ts`, and put `data-island="<name>"` on its element.
 
 ## Add a note
 

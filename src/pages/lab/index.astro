@@ -1,0 +1,187 @@
+---
+// Test bench for the animations: each one runs alone here, with its settings exposed.
+// The page is not linked from the home page and is kept out of search engines.
+import Base from '../../layouts/Base.astro'
+import LensBench from '../../components/LensBench.astro'
+---
+
+<Base title="Lab" description="Isolated demos of the animations used on this site." noindex>
+  <header class="lab-head">
+    <h1>Lab</h1>
+    <p class="muted">
+      Each animation of the site, alone, with its settings. <a href="/">Back to the home page</a>.
+    </p>
+  </header>
+
+  <section class="section" aria-labelledby="lens-title">
+    <h2 id="lens-title">Refraction through a lens</h2>
+    <p>
+      Parallel rays cross a biconvex lens. Each ray is bent twice with Snell's law, once on each face.
+      The outer rays meet the axis closer to the lens than the inner ones: this is spherical aberration,
+      and it comes out of the calculation without being drawn on purpose.
+    </p>
+
+    <div class="stage">
+      <LensBench id="lab-lens" island={false} />
+    </div>
+
+    <form class="controls mono" id="lens-controls">
+      <label>
+        <span>
+          Refractive index <output data-for="index"></output>
+        </span>
+        <input type="range" name="index" min="1.3" max="1.9" step="0.01" value="1.5" />
+      </label>
+      <label>
+        <span>
+          Radius of curvature <output data-for="radius"></output>
+        </span>
+        <input type="range" name="radius" min="70" max="220" step="1" value="120" />
+      </label>
+      <label>
+        <span>
+          Rays <output data-for="rays"></output>
+        </span>
+        <input type="range" name="rays" min="3" max="21" step="2" value="9" />
+      </label>
+      <label>
+        <span>
+          Pointer follow <output data-for="follow"></output>
+        </span>
+        <input type="range" name="follow" min="0" max="2" step="0.1" value="1" />
+      </label>
+      <label class="check">
+        <input type="checkbox" name="drift" checked />
+        <span>Idle movement</span>
+      </label>
+    </form>
+
+    <dl class="readout mono">
+      <div>
+        <dt>Thickness on the axis</dt>
+        <dd data-out="thickness"></dd>
+      </div>
+      <div>
+        <dt>Focus, thick-lens formula</dt>
+        <dd data-out="paraxial"></dd>
+      </div>
+      <div>
+        <dt>Focus, innermost traced ray</dt>
+        <dd data-out="inner"></dd>
+      </div>
+      <div>
+        <dt>Focus, outermost traced ray</dt>
+        <dd data-out="outer"></dd>
+      </div>
+    </dl>
+    <p class="muted note">
+      Distances are measured from the right face of the lens, in units of the drawing (480 wide). The
+      first two lines should agree: the formula only holds for rays close to the axis.
+    </p>
+  </section>
+</Base>
+
+<script>
+  import { mount } from '../../scripts/lens'
+  import {
+    backFocalDistance,
+    centreThickness,
+    paraxialBackFocalDistance,
+    rayHeights,
+    type Bench,
+  } from '../../lib/optics'
+
+  const svg = document.querySelector<SVGSVGElement>('#lab-lens')!
+  const form = document.querySelector<HTMLFormElement>('#lens-controls')!
+  const bench: Bench = JSON.parse(svg.dataset.bench!)
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const lens = mount(svg, { motion: !reducedMotion })
+
+  const format = (value: number | null) => (value === null ? 'no focus' : value.toFixed(1))
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement
+  const show = (key: string, text: string) => {
+    document.querySelector(`[data-out="${key}"]`)!.textContent = text
+  }
+
+  function update() {
+    bench.lens.index = Number(field('index').value)
+    bench.lens.radius = Number(field('radius').value)
+    bench.rays = Number(field('rays').value)
+    const follow = Number(field('follow').value)
+    lens.set({ lens: bench.lens, rays: bench.rays, follow, drift: field('drift').checked })
+
+    for (const name of ['index', 'radius', 'rays', 'follow']) {
+      form.querySelector(`[data-for="${name}"]`)!.textContent = field(name).value
+    }
+
+    // The ray on the axis never bends, so the "innermost" ray is the next one out.
+    const heights = rayHeights(bench).filter((y) => y > bench.axisY)
+    show('thickness', centreThickness(bench.lens).toFixed(1))
+    show('paraxial', format(paraxialBackFocalDistance(bench.lens)))
+    show('inner', format(backFocalDistance(bench, heights[0])))
+    show('outer', format(backFocalDistance(bench, heights[heights.length - 1])))
+  }
+
+  form.addEventListener('input', update)
+  update()
+</script>
+
+<style>
+  .lab-head {
+    padding-block: 2rem 0.5rem;
+  }
+  .stage {
+    margin-block: 1.5rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem 1.5rem;
+    font-size: 0.82rem;
+  }
+  .controls label {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .controls span {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .controls input[type='range'] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .controls .check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .controls .check input {
+    accent-color: var(--accent);
+  }
+  .readout {
+    display: grid;
+    gap: 0.3rem;
+    margin: 1.5rem 0 0;
+    font-size: 0.82rem;
+  }
+  .readout div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.3rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .readout dd {
+    margin: 0;
+  }
+  .note {
+    font-size: 0.9rem;
+    margin-top: 0.8rem;
+  }
+</style>

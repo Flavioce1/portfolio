@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { getCollection } from 'astro:content'
 import Base from '../layouts/Base.astro'
 import Icon from '../components/Icon.astro'
+import LensBench from '../components/LensBench.astro'
 import ProjectItem from '../components/ProjectItem.astro'
 import Todo from '../components/Todo.astro'
 import site from '../content/site.json'
@@ -57,9 +58,14 @@ const jsonLd = {
 
 <Base jsonLd={jsonLd} nav={nav}>
   <header class="intro">
-    <p class="mono muted kicker">{site.kicker}</p>
-    <h1>{site.name}</h1>
-    <p class="tagline">{site.tagline}</p>
+    <div class="intro-head">
+      <div>
+        <p class="mono muted kicker">{site.kicker}</p>
+        <h1>{site.name}</h1>
+        <p class="tagline">{site.tagline}</p>
+      </div>
+      <LensBench />
+    </div>
     {site.bio.map((paragraph) => (
       <p>{paragraph}</p>
     ))}
@@ -198,7 +204,19 @@ const jsonLd = {
   .tagline {
     font-size: 1.15rem;
     color: var(--muted);
-    margin: 0.35rem 0 1.25rem;
+    margin: 0.35rem 0 0;
+  }
+  /* Name on the left, lens on the right. On a narrow screen the lens goes below. */
+  .intro-head {
+    display: grid;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-bottom: 1.25rem;
+  }
+  @media (min-width: 44rem) {
+    .intro-head {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
   }
   .contact {
     list-style: none;
