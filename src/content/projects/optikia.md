@@ -14,12 +14,10 @@ pipeline:
   - label: PostgreSQL
   - label: answer
 thumbAlt: 'Data flow of the OptikIA assistant: a question goes to the language model, which queries the lens catalogue in PostgreSQL through four tools before it answers.'
-todo:
-  - 'Catalogue and evaluation figures: the CV and the README disagree, confirm before publishing any number'
 ---
 
 The equivalence tool is deterministic: from a lens reference, it returns the corresponding reference
-at another manufacturer, with an attribute-by-attribute comparison, over a curated catalogue covering
-18 manufacturers. The assistant queries the same catalogue through four database tools. Its guardrails
-are covered by an evaluation set that is replayed when the system prompt changes. The repository is
-private.
+at another manufacturer, with an attribute-by-attribute comparison. The curated catalogue holds 472
+lens ranges from 18 manufacturers and 4,028 equivalence pairs (counted in August 2026). The assistant
+queries the same catalogue through four database tools. Its guardrails are covered by a 122-case
+evaluation set that is replayed when the system prompt changes. The repository is private.

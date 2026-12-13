@@ -22,10 +22,12 @@ const notes = (await getCollection('notes', ({ data }) => import.meta.env.DEV ||
 )
 
 // A link that points to a local file is shown only once that file exists.
-const links = site.links.map((link) => ({
-  ...link,
-  ready: !('file' in link && link.file) || existsSync(link.file),
-}))
+// Until then it is left out, unless it carries a `todo` to display in its place.
+type SiteLink = { label: string; icon: string; href: string; file?: string; todo?: string }
+
+const links = (site.links as SiteLink[])
+  .map((link) => ({ ...link, ready: !link.file || existsSync(link.file) }))
+  .filter((link) => link.ready || link.todo)
 
 const nowUpdated = new Date(now.updated)
 
@@ -70,7 +72,7 @@ const jsonLd = {
               <span>{link.label}</span>
             </a>
           ) : (
-            'todo' in link && link.todo && <Todo text={link.todo} />
+            link.todo && <Todo text={link.todo} />
           )}
         </li>
       ))}

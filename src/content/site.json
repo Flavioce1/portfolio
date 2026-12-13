@@ -19,8 +19,7 @@
       "label": "CV (PDF)",
       "icon": "file",
       "href": "/cv.pdf",
-      "file": "public/cv.pdf",
-      "todo": "CV link: add public/cv.pdf once the public version is confirmed"
+      "file": "public/cv.pdf"
     }
   ],
   "certificates": [

@@ -82,6 +82,8 @@ todo:
   - 'Confirm this number'
 ```
 
+The CV link in the header appears once `public/cv.pdf` exists. Without the file, the link is left out.
+
 ## Add a note
 
 Create a `.md` or `.mdx` file in `src/content/notes/` with `title`, `description` and `date` in its
