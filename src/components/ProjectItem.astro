@@ -1,0 +1,130 @@
+---
+// One project, publication-style: thumbnail on the left, text on the right.
+import type { CollectionEntry } from 'astro:content'
+import { render } from 'astro:content'
+import PipelineThumb from './PipelineThumb.astro'
+import Todo from './Todo.astro'
+
+interface Props {
+  project: CollectionEntry<'projects'>
+}
+const { project } = Astro.props
+const { title, summary, period, status, tags, links, pipeline, thumbAlt, todo } = project.data
+const { Content } = await render(project)
+
+const linkList = [
+  { label: 'code', href: links.code },
+  { label: 'demo', href: links.demo },
+  { label: 'write-up', href: links.writeup },
+].filter((link): link is { label: string; href: string } => Boolean(link.href))
+---
+
+<article class="project" id={project.id}>
+  <div class="project-thumb">
+    <PipelineThumb steps={pipeline} alt={thumbAlt} />
+  </div>
+  <div class="project-body">
+    <h3>{title}</h3>
+    <p class="mono muted meta">
+      {period}
+      {status && <> · {status}</>}
+    </p>
+    <p class="summary">{summary}</p>
+    <div class="details muted">
+      <Content />
+    </div>
+    {tags.length > 0 && (
+      <ul class="tags" aria-label="Stack">
+        {tags.map((tag) => (
+          <li>{tag}</li>
+        ))}
+      </ul>
+    )}
+    {linkList.length > 0 && (
+      <p class="links mono">
+        {linkList.map((link) => (
+          <a href={link.href} aria-label={`${title}: ${link.label}`}>
+            [{link.label}]
+          </a>
+        ))}
+      </p>
+    )}
+    {todo.map((text) => (
+      <p class="todo-line">
+        <Todo text={text} />
+      </p>
+    ))}
+  </div>
+</article>
+
+<style>
+  .project {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    padding-block: 1.25rem;
+  }
+  .project + .project {
+    border-top: 1px dashed var(--line);
+  }
+  h3 {
+    font-size: 1.12rem;
+  }
+  .meta {
+    margin: 0.2rem 0 0.5rem;
+  }
+  .summary {
+    margin-bottom: 0.5rem;
+  }
+  .details {
+    font-size: 0.97rem;
+  }
+  .details :global(p) {
+    margin-bottom: 0.6rem;
+  }
+  .tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0;
+    margin: 0.2rem 0 0.6rem;
+  }
+  .tags li {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    line-height: 1.5;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.05rem 0.4rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin: 0;
+    font-size: 0.82rem;
+  }
+  .links a {
+    /* Comfortable tap target without changing the look. */
+    padding-block: 0.35rem;
+    text-decoration: none;
+  }
+  .links a:hover {
+    text-decoration: underline;
+  }
+  .todo-line {
+    margin: 0.6rem 0 0;
+  }
+  @media (max-width: 40rem) {
+    .project {
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+    .project-thumb {
+      max-width: 22rem;
+    }
+  }
+</style>

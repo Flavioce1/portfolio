@@ -1,0 +1,39 @@
+{
+  "name": "Flavien Hue",
+  "tagline": "AI Engineer in training · Optician",
+  "kicker": "From lenses to LLMs",
+  "description": "Flavien Hue, optician and graduate student in computer science. LLM applications for optics and cycling: projects, experience and notes.",
+  "bio": [
+    "I am an optician retraining as an AI engineer. I have worked at Optic 2000 in Clamecy, France, since 2021, and I study in the online MS in Computer Science at the University of Colorado Boulder, with a Graduate Certificate in AI.",
+    "My main projects are LLM applications for domains I know first-hand: a lens-equivalence tool and an assistant for opticians, and a real-time race coach for indoor cycling."
+  ],
+  "languages": "French (native), English (B2)",
+  "repo": "https://github.com/Flavioce1/portfolio",
+  "xHandle": "@Flavioceee",
+  "links": [
+    { "label": "GitHub", "icon": "github", "href": "https://github.com/Flavioce1" },
+    { "label": "LinkedIn", "icon": "linkedin", "href": "https://www.linkedin.com/in/flavienhue" },
+    { "label": "X", "icon": "x", "href": "https://x.com/Flavioceee" },
+    { "label": "Email", "icon": "mail", "href": "mailto:flavienhue3a@gmail.com" },
+    {
+      "label": "CV (PDF)",
+      "icon": "file",
+      "href": "/cv.pdf",
+      "file": "public/cv.pdf",
+      "todo": "CV link: add public/cv.pdf once the public version is confirmed"
+    }
+  ],
+  "certificates": [
+    {
+      "title": "CS50x: Introduction to Computer Science",
+      "issuer": "Harvard University",
+      "year": "2026"
+    },
+    {
+      "title": "Python for Everybody Specialization",
+      "issuer": "University of Michigan, Coursera",
+      "year": "2026"
+    },
+    { "title": "Data Essentials", "issuer": "Jedha", "year": "2026" }
+  ]
+}

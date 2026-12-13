@@ -1,0 +1,65 @@
+---
+// One technical note, written in Markdown or MDX in src/content/notes/.
+// KaTeX styles are imported here only, so the home page does not pay for them.
+import 'katex/dist/katex.min.css'
+import { getCollection, render } from 'astro:content'
+import type { CollectionEntry } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import site from '../../content/site.json'
+import { formatDate } from '../../lib/build'
+
+export async function getStaticPaths() {
+  // Drafts get a page in development only.
+  const notes = await getCollection('notes', ({ data }) => import.meta.env.DEV || !data.draft)
+  return notes.map((note) => ({ params: { id: note.id }, props: { note } }))
+}
+
+interface Props {
+  note: CollectionEntry<'notes'>
+}
+const { note } = Astro.props
+const { Content } = await render(note)
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: note.data.title,
+  description: note.data.description,
+  datePublished: note.data.date.toISOString(),
+  author: { '@type': 'Person', name: site.name, url: Astro.site?.href },
+}
+---
+
+<Base
+  title={note.data.title}
+  description={note.data.description}
+  jsonLd={jsonLd}
+  noindex={note.data.draft}
+  nav={[{ label: '← Home', href: '/' }]}
+>
+  <article>
+    <header>
+      <h1>{note.data.title}</h1>
+      <p class="mono muted">
+        <time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time>
+        {note.data.draft && ' · draft'}
+      </p>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  article {
+    padding-block: 2rem 3rem;
+  }
+  h1 {
+    font-size: 1.9rem;
+    margin-bottom: 0.4rem;
+  }
+  header {
+    margin-bottom: 2rem;
+  }
+</style>

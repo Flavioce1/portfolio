@@ -1,0 +1,13 @@
+---
+// A visible marker for information that is still missing or unconfirmed.
+// It stays on the page until the matching `todo` entry is removed from the content file.
+interface Props {
+  text: string
+}
+const { text } = Astro.props
+---
+
+<span class="todo">
+  <b>TODO</b>
+  {text}
+</span>

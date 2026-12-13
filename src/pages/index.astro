@@ -1,0 +1,285 @@
+---
+// The home page. All text comes from src/content/: this file only arranges it.
+import { existsSync } from 'node:fs'
+import { getCollection } from 'astro:content'
+import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
+import ProjectItem from '../components/ProjectItem.astro'
+import Todo from '../components/Todo.astro'
+import site from '../content/site.json'
+import { Content as NowContent, frontmatter as now } from '../content/now.md'
+import { formatDate } from '../lib/build'
+
+type IconName = 'github' | 'linkedin' | 'x' | 'mail' | 'file'
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+)
+const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order)
+const education = (await getCollection('education')).sort((a, b) => a.data.order - b.data.order)
+const notes = (await getCollection('notes', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+)
+
+// A link that points to a local file is shown only once that file exists.
+const links = site.links.map((link) => ({
+  ...link,
+  ready: !('file' in link && link.file) || existsSync(link.file),
+}))
+
+const nowUpdated = new Date(now.updated)
+
+const nav = [
+  { label: 'Now', href: '#now' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'Education', href: '#education' },
+  ...(notes.length > 0 ? [{ label: 'Notes', href: '#notes' }] : []),
+]
+
+const sameAs = site.links.map((link) => link.href).filter((href) => href.startsWith('https://'))
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: Astro.site?.href,
+  image: new URL('/og.png', Astro.site).href,
+  description: site.description,
+  jobTitle: 'Optician',
+  worksFor: { '@type': 'Organization', name: 'Optic 2000' },
+  address: { '@type': 'PostalAddress', addressCountry: 'FR' },
+  knowsLanguage: ['fr', 'en'],
+  sameAs,
+}
+---
+
+<Base jsonLd={jsonLd} nav={nav}>
+  <header class="intro">
+    <p class="mono muted kicker">{site.kicker}</p>
+    <h1>{site.name}</h1>
+    <p class="tagline">{site.tagline}</p>
+    {site.bio.map((paragraph) => (
+      <p>{paragraph}</p>
+    ))}
+    <ul class="contact mono">
+      {links.map((link) => (
+        <li>
+          {link.ready ? (
+            <a href={link.href}>
+              <Icon name={link.icon as IconName} />
+              <span>{link.label}</span>
+            </a>
+          ) : (
+            'todo' in link && link.todo && <Todo text={link.todo} />
+          )}
+        </li>
+      ))}
+    </ul>
+  </header>
+
+  <section class="section" id="now" aria-labelledby="now-title">
+    <div class="section-head">
+      <h2 id="now-title">Now</h2>
+      <p class="mono muted">
+        Updated <time datetime={nowUpdated.toISOString().slice(0, 10)}>{formatDate(nowUpdated)}</time>
+      </p>
+    </div>
+    <div class="now">
+      <NowContent />
+    </div>
+    {(now.todo ?? []).map((text: string) => (
+      <p class="todo-line">
+        <Todo text={text} />
+      </p>
+    ))}
+  </section>
+
+  <section class="section" id="projects" aria-labelledby="projects-title">
+    <h2 id="projects-title">Projects</h2>
+    <div class="projects">
+      {projects.map((project) => (
+        <ProjectItem project={project} />
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title">Experience</h2>
+    <ol class="timeline">
+      {experience.map(({ data }) => (
+        <li>
+          <h3>
+            {data.org} <span class="place muted">· {data.location}</span>
+          </h3>
+          <dl class="roles">
+            {data.roles.map((role) => (
+              <div>
+                <dt>{role.title}</dt>
+                <dd class="mono muted">{role.period}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul class="points">
+            {data.points.map((point) => (
+              <li>{point}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section" id="education" aria-labelledby="education-title">
+    <h2 id="education-title">Education</h2>
+    <ol class="timeline">
+      {education.map(({ data }) => (
+        <li>
+          <h3>
+            {data.school} <span class="place muted">· {data.location}</span>
+          </h3>
+          <dl class="roles">
+            <div>
+              <dt>{data.degree}</dt>
+              <dd class="mono muted">{data.period}</dd>
+            </div>
+          </dl>
+          {data.detail && <p class="detail muted">{data.detail}</p>}
+        </li>
+      ))}
+    </ol>
+    <h3 class="sub">Certificates</h3>
+    <ul class="plain">
+      {site.certificates.map((item) => (
+        <li>
+          {item.title}{' '}
+          <span class="muted">
+            · {item.issuer}, {item.year}
+          </span>
+        </li>
+      ))}
+    </ul>
+    <h3 class="sub">Languages</h3>
+    <p>{site.languages}</p>
+  </section>
+
+  {notes.length > 0 && (
+    <section class="section" id="notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">Notes</h2>
+      <ul class="plain">
+        {notes.map((note) => (
+          <li>
+            <a href={`/notes/${note.id}/`}>{note.data.title}</a>{' '}
+            <span class="mono muted">
+              {formatDate(note.data.date)}
+              {note.data.draft && ' · draft'}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .intro {
+    padding-block: 2rem 2.5rem;
+  }
+  .kicker {
+    margin-bottom: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.4rem + 3vw, 2.6rem);
+    letter-spacing: -0.015em;
+  }
+  .tagline {
+    font-size: 1.15rem;
+    color: var(--muted);
+    margin: 0.35rem 0 1.25rem;
+  }
+  .contact {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    padding: 0;
+    margin-top: 1.25rem;
+    font-size: 0.82rem;
+  }
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-block: 0.45rem;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .contact a:hover span {
+    text-decoration: underline;
+  }
+  .section-head p {
+    margin: 0;
+  }
+  .now :global(li) {
+    margin-bottom: 0.3rem;
+  }
+  .todo-line {
+    margin: 0.8rem 0 0;
+  }
+  .section > .projects {
+    margin-top: -1.25rem;
+  }
+
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .timeline h3 {
+    font-size: 1.05rem;
+  }
+  .place {
+    font-weight: 400;
+    font-size: 0.97rem;
+  }
+  .roles {
+    margin: 0.3rem 0 0;
+  }
+  .roles div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 1rem;
+  }
+  .roles dd {
+    margin: 0;
+  }
+  .points {
+    margin-top: 0.5rem;
+    font-size: 0.97rem;
+    color: var(--muted);
+  }
+  .points li {
+    margin-bottom: 0.25rem;
+  }
+  .detail {
+    font-size: 0.97rem;
+    margin: 0.25rem 0 0;
+  }
+  .sub {
+    font-size: 1.05rem;
+    margin: 1.75rem 0 0.5rem;
+  }
+  .plain {
+    list-style: none;
+    padding: 0;
+  }
+  .plain li {
+    margin-bottom: 0.3rem;
+  }
+</style>

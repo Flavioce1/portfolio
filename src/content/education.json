@@ -1,0 +1,28 @@
+[
+  {
+    "id": "cu-boulder",
+    "order": 1,
+    "school": "University of Colorado Boulder",
+    "location": "Online, from France",
+    "degree": "MS in Computer Science + Graduate Certificate in AI",
+    "period": "Nov 2026 – Mar 2028 (expected)"
+  },
+  {
+    "id": "cfa-pasteur",
+    "order": 2,
+    "school": "CFA Pasteur",
+    "location": "Reims, France",
+    "degree": "BTS Opticien Lunetier",
+    "detail": "Two-year degree in optics, completed as an apprentice.",
+    "period": "2021 – 2023"
+  },
+  {
+    "id": "cfa-saint-michel",
+    "order": 3,
+    "school": "CFA Saint-Michel",
+    "location": "Nancy, France",
+    "degree": "BTS in Refrigeration and Air Conditioning",
+    "detail": "Two-year degree, completed as an apprentice.",
+    "period": "2019 – 2021"
+  }
+]

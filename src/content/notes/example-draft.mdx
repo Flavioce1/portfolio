@@ -1,0 +1,20 @@
+---
+title: 'Draft: checking math and code rendering'
+description: A draft used to check that LaTeX and syntax highlighting work. It is never published.
+date: 2026-12-13
+draft: true
+---
+
+Snell's law relates the angles on each side of a surface: $n_1 \sin\theta_1 = n_2 \sin\theta_2$.
+
+$$
+\frac{1}{f} = (n - 1)\left(\frac{1}{R_1} - \frac{1}{R_2}\right)
+$$
+
+```ts
+// Refraction angle, or null beyond the critical angle (total internal reflection).
+function refract(theta1: number, n1: number, n2: number): number | null {
+  const s = (n1 / n2) * Math.sin(theta1)
+  return Math.abs(s) > 1 ? null : Math.asin(s)
+}
+```

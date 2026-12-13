@@ -1,0 +1,104 @@
+---
+// Project thumbnail: the project's data flow, drawn as an SVG at build time from the
+// `pipeline` list of its content file. No image file, no JavaScript.
+// Steps are laid out on a "snake": left to right, then back right to left on the next row.
+interface Step {
+  label: string
+  gate?: boolean
+}
+interface Props {
+  steps: Step[]
+  alt: string
+}
+const { steps, alt } = Astro.props
+
+const W = 240
+const H = 150
+const NODE_W = 68
+const NODE_H = 26
+const cols = Math.min(3, steps.length)
+const rows = Math.ceil(steps.length / cols)
+const colW = W / cols
+const rowH = H / rows
+
+const nodes = steps.map((step, i) => {
+  const row = Math.floor(i / cols)
+  const inRow = i % cols
+  const col = row % 2 === 0 ? inRow : cols - 1 - inRow
+  return { ...step, x: colW * col + colW / 2, y: rowH * row + rowH / 2 }
+})
+
+// One straight edge between each pair of consecutive steps, from border to border.
+const edges = nodes.slice(1).map((to, i) => {
+  const from = nodes[i]!
+  const dx = Math.sign(to.x - from.x)
+  const dy = Math.sign(to.y - from.y)
+  const x1 = from.x + (dx * NODE_W) / 2
+  const y1 = from.y + (dy * NODE_H) / 2
+  const x2 = to.x - (dx * NODE_W) / 2
+  const y2 = to.y - (dy * NODE_H) / 2
+  // Arrow head: a small triangle whose tip touches the next step.
+  const a = 4
+  const head =
+    dx !== 0
+      ? `${x2},${y2} ${x2 - dx * a},${y2 - a * 0.7} ${x2 - dx * a},${y2 + a * 0.7}`
+      : `${x2},${y2} ${x2 - a * 0.7},${y2 - dy * a} ${x2 + a * 0.7},${y2 - dy * a}`
+  return { d: `M${x1} ${y1} L${x2} ${y2}`, head }
+})
+---
+
+<svg class="thumb" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
+  <g class="edges">
+    {edges.map((edge) => (
+      <>
+        <path d={edge.d} />
+        <polygon points={edge.head} />
+      </>
+    ))}
+  </g>
+  {nodes.map((node) => (
+    <g class:list={['node', { gate: node.gate }]}>
+      <rect x={node.x - NODE_W / 2} y={node.y - NODE_H / 2} width={NODE_W} height={NODE_H} rx="4" />
+      <text x={node.x} y={node.y} text-anchor="middle" dominant-baseline="central">
+        {node.label}
+      </text>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .edges path {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    fill: none;
+  }
+  .edges polygon {
+    fill: var(--line-strong);
+  }
+  .node rect {
+    fill: var(--bg);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+  .node text {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    fill: var(--fg);
+  }
+  /* A gate is where data is filtered before it goes further. */
+  .node.gate rect {
+    stroke: var(--accent);
+    stroke-dasharray: 3 2;
+  }
+  .node.gate text {
+    fill: var(--accent);
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+// Inline SVG icons: no icon font, no request. Decorative by default (aria-hidden),
+// the text next to the icon carries the meaning.
+import { siGithub, siX } from 'simple-icons'
+
+interface Props {
+  name: 'github' | 'linkedin' | 'x' | 'mail' | 'file' | 'sun' | 'moon'
+  size?: number
+}
+const { name, size = 16 } = Astro.props
+const brand = { github: siGithub.path, x: siX.path }[name as 'github' | 'x']
+---
+
+{brand ? (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d={brand} />
+  </svg>
+) : (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    {name === 'linkedin' && (
+      <>
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <path d="M8 11v6M12 17v-6M12 13.6c0-1.5 1.1-2.6 2.5-2.6S17 12 17 13.6V17" />
+        <circle cx="8" cy="7.6" r="0.6" fill="currentColor" />
+      </>
+    )}
+    {name === 'mail' && (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m3.5 7 8.5 6.5L20.5 7" />
+      </>
+    )}
+    {name === 'file' && (
+      <>
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5M9 13h6M9 17h6" />
+      </>
+    )}
+    {name === 'sun' && (
+      <>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      </>
+    )}
+    {name === 'moon' && <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />}
+  </svg>
+)}

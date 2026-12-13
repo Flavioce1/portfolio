@@ -1,0 +1,74 @@
+// Content collections: everything shown on the site lives in src/content/.
+// Each schema below is checked at build time, so a typo in a file fails the build
+// instead of producing a broken page.
+import { defineCollection } from 'astro:content'
+import { file, glob } from 'astro/loaders'
+import { z } from 'astro/zod'
+
+const projects = defineCollection({
+  loader: glob({ base: './src/content/projects', pattern: '*.md' }),
+  schema: z.object({
+    title: z.string(),
+    /** One sentence, shown next to the thumbnail. */
+    summary: z.string(),
+    /** Position in the list: 1 comes first. */
+    order: z.number(),
+    period: z.string(),
+    status: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    links: z
+      .object({
+        code: z.url().optional(),
+        demo: z.url().optional(),
+        writeup: z.url().optional(),
+      })
+      .default({}),
+    /** The data flow drawn in the thumbnail: 2 to 6 short steps. */
+    pipeline: z
+      .array(z.object({ label: z.string().max(13), gate: z.boolean().default(false) }))
+      .min(2)
+      .max(6),
+    /** Text alternative of the thumbnail. */
+    thumbAlt: z.string(),
+    /** Open questions, shown on the page until they are answered. */
+    todo: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+})
+
+const experience = defineCollection({
+  loader: file('./src/content/experience.json'),
+  schema: z.object({
+    order: z.number(),
+    org: z.string(),
+    location: z.string(),
+    roles: z.array(z.object({ title: z.string(), period: z.string() })),
+    points: z.array(z.string()).default([]),
+  }),
+})
+
+const education = defineCollection({
+  loader: file('./src/content/education.json'),
+  schema: z.object({
+    order: z.number(),
+    school: z.string(),
+    location: z.string(),
+    degree: z.string(),
+    detail: z.string().optional(),
+    period: z.string(),
+  }),
+})
+
+const notes = defineCollection({
+  loader: glob({ base: './src/content/notes', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.coerce.date(),
+    tags: z.array(z.string()).default([]),
+    /** Drafts are visible with `npm run dev` only. */
+    draft: z.boolean().default(false),
+  }),
+})
+
+export const collections = { projects, experience, education, notes }

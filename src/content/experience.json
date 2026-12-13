@@ -1,0 +1,24 @@
+[
+  {
+    "id": "optic-2000",
+    "order": 1,
+    "org": "Optic 2000",
+    "location": "Clamecy, France",
+    "roles": [
+      { "title": "Optician, full-time", "period": "Sep 2023 – present" },
+      { "title": "Apprentice optician", "period": "Sep 2021 – Aug 2023" }
+    ],
+    "points": [
+      "Fit prescription eyewear (lens centering, frame mounting, repair), perform eye exams and advise customers on lens selection.",
+      "Built Lensquiv, an internal web tool for the sales staff (see Projects)."
+    ]
+  },
+  {
+    "id": "engie-axima",
+    "order": 2,
+    "org": "Engie Axima",
+    "location": "Strasbourg, France",
+    "roles": [{ "title": "Apprentice refrigeration technician", "period": "Sep 2019 – Aug 2021" }],
+    "points": ["Preventive maintenance and troubleshooting of air handling and refrigeration systems."]
+  }
+]

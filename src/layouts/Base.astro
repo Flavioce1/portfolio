@@ -1,0 +1,149 @@
+---
+// Shared page shell: <head> (fonts, SEO, theme), skip link, top bar and footer.
+import '../styles/global.css'
+import serifUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url'
+import serifItalicUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2?url'
+import monoUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
+import ThemeToggle from '../components/ThemeToggle.astro'
+import site from '../content/site.json'
+import { builtAt, commit, formatDate } from '../lib/build'
+
+interface Props {
+  title?: string
+  description?: string
+  /** Extra JSON-LD for this page. */
+  jsonLd?: Record<string, unknown>
+  noindex?: boolean
+  /** In-page links shown in the top bar. */
+  nav?: { label: string; href: string }[]
+}
+const { title, description = site.description, jsonLd, noindex = false, nav = [] } = Astro.props
+
+const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const ogImage = new URL('/og.png', Astro.site)
+
+// Self-hosted variable fonts, Latin subset only. `swap` shows the fallback font at once.
+const fontFaces = `
+@font-face{font-family:'Source Serif 4 Variable';font-style:normal;font-weight:200 900;font-display:swap;src:url(${serifUrl}) format('woff2')}
+@font-face{font-family:'Source Serif 4 Variable';font-style:italic;font-weight:200 900;font-display:swap;src:url(${serifItalicUrl}) format('woff2')}
+@font-face{font-family:'JetBrains Mono Variable';font-style:normal;font-weight:100 800;font-display:swap;src:url(${monoUrl}) format('woff2')}
+`
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}: ${site.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content={site.xHandle} />
+
+    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontFaces}></style>
+
+    <!-- Apply a saved theme before the first paint, so the page never flashes. -->
+    <script is:inline>
+      try {
+        var t = localStorage.getItem('theme')
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <div class="wrap">
+      <div class="topbar no-print">
+        <nav aria-label="Sections">
+          <ul class="mono">
+            {nav.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <ThemeToggle />
+      </div>
+
+      <main id="main">
+        <slot />
+      </main>
+
+      <footer class="mono muted">
+        <p>
+          Last updated {formatDate(builtAt)}
+          {commit && (
+            <>
+              {' · commit '}
+              <a href={`${site.repo}/commit/${commit}`}>{commit}</a>
+            </>
+          )}
+        </p>
+        <p>
+          Built with Astro. <a href={site.repo}>Source on GitHub</a>.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style>
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.25rem;
+    padding-block: 1rem;
+  }
+  nav ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+    padding: 0;
+    margin: 0;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+  nav a:hover {
+    color: var(--fg);
+    text-decoration: underline;
+  }
+  footer {
+    border-top: 1px solid var(--line);
+    padding-block: 1.5rem 2.5rem;
+  }
+  footer p {
+    margin: 0 0 0.25rem;
+  }
+  footer a {
+    color: inherit;
+  }
+</style>
