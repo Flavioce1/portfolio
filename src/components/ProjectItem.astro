@@ -3,6 +3,7 @@
 import type { CollectionEntry } from 'astro:content'
 import { render } from 'astro:content'
 import PipelineThumb from './PipelineThumb.astro'
+import Tokens from './Tokens.astro'
 import Todo from './Todo.astro'
 
 interface Props {
@@ -24,7 +25,9 @@ const linkList = [
     <PipelineThumb steps={pipeline} alt={thumbAlt} />
   </div>
   <div class="project-body">
-    <h3>{title}</h3>
+    <h3>
+      <Tokens text={title} />
+    </h3>
     <p class="mono muted meta">
       {period}
       {status && <> · {status}</>}
@@ -70,6 +73,8 @@ const linkList = [
   }
   h3 {
     font-size: 1.12rem;
+    /* Puts the token IDs on the line of the period (see Tokens.astro). */
+    --ids-gap: 0.25rem;
   }
   .meta {
     margin: 0.2rem 0 0.5rem;

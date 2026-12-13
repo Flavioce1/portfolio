@@ -1,0 +1,80 @@
+---
+// A piece of text that shows, on hover, how a language model splits it into tokens.
+// The page ships the plain text. The token list is computed here, at build time, and
+// travels in a data attribute; src/scripts/tokens.ts reads it when the pointer comes.
+import { ENCODING, tokenize } from '../lib/tokens'
+
+interface Props {
+  text: string
+  /** Set to false when a page mounts the script itself, as /lab does. */
+  island?: boolean
+}
+const { text, island = true } = Astro.props
+---
+
+<span
+  class="tokens"
+  data-island={island ? 'tokens' : undefined}
+  data-tokens={JSON.stringify(tokenize(text))}
+  data-encoding={ENCODING}
+  set:text={text}
+/>
+
+<style is:global>
+  /* Global on purpose: the pieces are created by the script, so scoped rules would miss them. */
+  .tokens {
+    display: inline-block;
+    position: relative;
+  }
+  .tokens .tk {
+    border-radius: 0.12em;
+    background-color: transparent;
+    transition: background-color var(--fade, 180ms) ease;
+  }
+  /* The pieces light up one after the other, left to right. */
+  .tokens.on .tk {
+    background-color: color-mix(in srgb, var(--tk) var(--tint, 20%), transparent);
+    transition-delay: calc(var(--i) * var(--step, 45ms));
+  }
+  /* The IDs take the place of the line under the text. Under a heading, that line
+     fades out to make room; anywhere else, leave an empty line below. */
+  .tokens .ids {
+    position: absolute;
+    left: 0;
+    top: calc(100% + var(--ids-gap, 0.3rem));
+    width: max-content;
+    max-width: min(calc(100vw - 2.5rem), 34rem);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    text-wrap: wrap;
+    opacity: 0;
+    transition: opacity var(--fade, 180ms) ease;
+    pointer-events: none;
+    user-select: none;
+  }
+  .tokens.on .ids {
+    opacity: 1;
+  }
+  :is(h1, h2, h3):has(> .tokens) + * {
+    transition: opacity 180ms ease;
+  }
+  :is(h1, h2, h3):has(> .tokens.on) + * {
+    opacity: 0;
+  }
+  .tokens .ids span {
+    color: var(--tk);
+  }
+  .tokens .ids .enc {
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tokens .tk,
+    .tokens .ids,
+    :is(h1, h2, h3):has(> .tokens) + * {
+      transition: none;
+    }
+  }
+</style>

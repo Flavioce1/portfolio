@@ -1,8 +1,18 @@
 ---
 // Test bench for the animations: each one runs alone here, with its settings exposed.
 // The page is not linked from the home page and is kept out of search engines.
+import { getCollection } from 'astro:content'
 import Base from '../../layouts/Base.astro'
 import LensBench from '../../components/LensBench.astro'
+import Tokens from '../../components/Tokens.astro'
+import site from '../../content/site.json'
+import { ENCODING, tokenize } from '../../lib/tokens'
+
+// The same texts as on the home page, plus one longer line.
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+)
+const samples = [site.name, ...projects.map((project) => project.data.title), site.kicker]
 ---
 
 <Base title="Lab" description="Isolated demos of the animations used on this site." noindex>
@@ -79,6 +89,90 @@ import LensBench from '../../components/LensBench.astro'
       first two lines should agree: the formula only holds for rays close to the axis.
     </p>
   </section>
+
+  <section class="section" aria-labelledby="tokens-title">
+    <h2 id="tokens-title">Tokens on hover</h2>
+    <p>
+      Hover a line, or tap it on a touch screen: the text is cut into the tokens a language model reads,
+      and the ID of each token appears below. The split is computed when the site is built, with{' '}
+      <code>{ENCODING}</code>, the encoding of GPT-4o and later OpenAI models. Another model has another
+      vocabulary and would cut the same text differently.
+    </p>
+
+    <div class="stage samples">
+      {samples.map((text) => (
+        <p class="sample">
+          <Tokens text={text} island={false} />
+        </p>
+      ))}
+    </div>
+
+    <form class="controls mono" id="token-controls">
+      <label>
+        <span>
+          Delay between tokens (ms) <output data-for="step"></output>
+        </span>
+        <input type="range" name="step" min="0" max="150" step="5" value="45" />
+      </label>
+      <label>
+        <span>
+          Colour strength (%) <output data-for="tint"></output>
+        </span>
+        <input type="range" name="tint" min="8" max="40" step="1" value="20" />
+      </label>
+      <label>
+        <span>
+          Visible after a tap (ms) <output data-for="hold"></output>
+        </span>
+        <input type="range" name="hold" min="1000" max="6000" step="100" value="2600" />
+      </label>
+      <label class="check">
+        <input type="checkbox" name="pinned" />
+        <span>Keep the tokens visible</span>
+      </label>
+    </form>
+
+    <table class="token-table mono">
+      <caption class="visually-hidden">Tokens of each sample text</caption>
+      <thead>
+        <tr>
+          <th scope="col">Text</th>
+          <th scope="col">Tokens</th>
+          <th scope="col">IDs</th>
+        </tr>
+      </thead>
+      <tbody>
+        {samples.map((text) => {
+          const tokens = tokenize(text)
+          return (
+            <tr>
+              <th scope="row">{text}</th>
+              <td>{tokens.length}</td>
+              <td>{tokens.map(([, ids]) => ids.join('+')).join(' ')}</td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+
+    <h3 class="sub">Your own text</h3>
+    <p class="muted note">
+      The home page never downloads the tokenizer: its vocabulary weighs about 1 MB. This button loads it
+      on this page only.
+    </p>
+    <div class="free mono">
+      <button type="button" id="load-tokenizer">
+        Load the tokenizer
+      </button>
+      <label>
+        <span class="visually-hidden">Text to split into tokens</span>
+        <input type="text" id="free-text" value="Light bends twice in a lens." disabled />
+      </label>
+    </div>
+    <p class="sample free-out">
+      <span class="tokens" id="free-out" data-tokens="[]" data-encoding={ENCODING}></span>
+    </p>
+  </section>
 </Base>
 
 <script>
@@ -124,6 +218,49 @@ import LensBench from '../../components/LensBench.astro'
 
   form.addEventListener('input', update)
   update()
+</script>
+
+<script>
+  import { mount, type TokenSettings } from '../../scripts/tokens'
+
+  const form = document.querySelector<HTMLFormElement>('#token-controls')!
+  const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement
+
+  const samples = [...document.querySelectorAll<HTMLElement>('.samples .tokens')].map((element) =>
+    mount(element, { motion }),
+  )
+  const free = mount(document.querySelector<HTMLElement>('#free-out')!, { motion })
+
+  function update() {
+    const settings: TokenSettings = {
+      step: Number(field('step').value),
+      tint: Number(field('tint').value),
+      hold: Number(field('hold').value),
+    }
+    for (const name of ['step', 'tint', 'hold']) {
+      form.querySelector(`[data-for="${name}"]`)!.textContent = field(name).value
+    }
+    for (const sample of samples) sample.set({ ...settings, pinned: field('pinned').checked })
+    free.set({ ...settings, pinned: true })
+  }
+  form.addEventListener('input', update)
+  update()
+
+  // Free text needs the real tokenizer in the browser. It is fetched on request only.
+  const button = document.querySelector<HTMLButtonElement>('#load-tokenizer')!
+  const input = document.querySelector<HTMLInputElement>('#free-text')!
+  button.addEventListener('click', async () => {
+    button.disabled = true
+    button.textContent = 'Loading…'
+    const { tokenize } = await import('../../lib/tokens')
+    const split = () => free.update(input.value, tokenize(input.value))
+    input.addEventListener('input', split)
+    input.disabled = false
+    button.hidden = true
+    split()
+    input.focus()
+  })
 </script>
 
 <style>
@@ -183,5 +320,68 @@ import LensBench from '../../components/LensBench.astro'
   .note {
     font-size: 0.9rem;
     margin-top: 0.8rem;
+  }
+  /* Room under each line for the box that lists the IDs. */
+  .samples {
+    padding: 1.25rem 1rem 0.5rem;
+  }
+  .sample {
+    margin: 0 0 2.4rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .token-table {
+    width: 100%;
+    margin-top: 1.75rem;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    text-align: left;
+  }
+  .token-table th,
+  .token-table td {
+    padding: 0.35rem 0.75rem 0.35rem 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    vertical-align: top;
+  }
+  .token-table thead th {
+    color: var(--muted);
+  }
+  .sub {
+    font-size: 1.05rem;
+    margin: 2rem 0 0.5rem;
+  }
+  .free {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+  }
+  .free label {
+    flex: 1 1 16rem;
+  }
+  .free input,
+  .free button {
+    font: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 0.45rem 0.7rem;
+  }
+  .free input {
+    width: 100%;
+  }
+  .free input:disabled {
+    color: var(--muted);
+    border-color: var(--line);
+  }
+  .free button {
+    cursor: pointer;
+  }
+  .free-out {
+    min-height: 1.5rem;
+    margin-top: 1.25rem;
   }
 </style>

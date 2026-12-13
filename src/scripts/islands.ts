@@ -1,25 +1,32 @@
 // Loads the script of an animation only when its element comes into view.
-// An element opts in with data-island="<name>". Visitors who asked for reduced
-// motion keep the static picture: nothing is downloaded for them.
-type Island = { mount: (element: never) => unknown }
+// An element opts in with data-island="<name>".
+//
+// Visitors who asked for reduced motion keep the static picture of anything that
+// moves: nothing is downloaded for it. An effect that only changes colours still
+// loads, and is told to skip its transitions.
+type Island = { mount: (element: never, options: { motion: boolean }) => unknown }
 
-const loaders: Record<string, () => Promise<Island>> = {
-  lens: () => import('./lens'),
+const loaders: Record<string, { load: () => Promise<Island>; moves: boolean }> = {
+  lens: { load: () => import('./lens'), moves: true },
+  tokens: { load: () => import('./tokens'), moves: false },
 }
 
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-if (!reducedMotion && 'IntersectionObserver' in window) {
+if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue
         observer.unobserve(entry.target)
         const name = (entry.target as HTMLElement | SVGElement).dataset.island ?? ''
-        loaders[name]?.().then((island) => island.mount(entry.target as never))
+        loaders[name]?.load().then((island) => island.mount(entry.target as never, { motion }))
       }
     },
     { rootMargin: '200px' },
   )
-  document.querySelectorAll('[data-island]').forEach((element) => observer.observe(element))
+  document.querySelectorAll<HTMLElement | SVGElement>('[data-island]').forEach((element) => {
+    const loader = loaders[element.dataset.island ?? '']
+    if (loader && (motion || !loader.moves)) observer.observe(element)
+  })
 }

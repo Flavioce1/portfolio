@@ -44,7 +44,7 @@ Open Graph image.
 | `src/content.config.ts`                          | The schema of each collection                      |
 | `src/pages/`                                     | Pages and generated files (`og.png`, `robots.txt`) |
 | `src/components/`, `src/layouts/`, `src/styles/` | Markup and styles                                  |
-| `src/lib/`                                       | Pure functions: build info, ray tracing            |
+| `src/lib/`                                       | Pure functions: build info, ray tracing, tokens    |
 | `src/scripts/`                                   | Browser code of the animations                     |
 
 ## Add a project
@@ -89,16 +89,25 @@ The CV link in the header appears once `public/cv.pdf` exists. Without the file,
 
 ## Animations
 
-Each animation is a static SVG drawn at build time, plus a small script that is fetched only when
-the picture scrolls into view. Visitors who ask for reduced motion keep the static picture and the
-script is never downloaded. Every animation also runs alone on `/lab`, with its settings exposed.
+Each animation starts as static HTML or SVG written at build time. A small script is fetched only
+when the element scrolls into view. Every animation also runs alone on `/lab`, with its settings
+exposed.
 
-| Animation     | Where        | Code                                                              |
-| ------------- | ------------ | ----------------------------------------------------------------- |
-| Lens and rays | Home, header | `src/lib/optics.ts` (Snell's law), `src/scripts/lens.ts` (motion) |
+| Animation       | Where                         | Code                                                                       |
+| --------------- | ----------------------------- | -------------------------------------------------------------------------- |
+| Lens and rays   | Home, header                  | `src/lib/optics.ts` (Snell's law), `src/scripts/lens.ts` (motion)          |
+| Tokens on hover | Home, name and project titles | `src/lib/tokens.ts` (split at build time), `src/scripts/tokens.ts` (hover) |
 
-To add one: write its script in `src/scripts/` with an exported `mount(element)` function, register
-it in `src/scripts/islands.ts`, and put `data-island="<name>"` on its element.
+Reduced motion: an animation that moves keeps its static picture and its script is never
+downloaded. The tokens only change colours, so they still work, without transitions.
+
+The tokens are real: `src/lib/tokens.ts` runs the `o200k_base` encoding (GPT-4o and later OpenAI
+models) when the site is built, and the page ships the resulting IDs. The tokenizer itself, about
+1 MB, is never sent to the home page. `/lab` can load it on request to try other texts.
+
+To add one: write its script in `src/scripts/` with an exported `mount(element, { motion })`
+function, register it in `src/scripts/islands.ts` (with `moves: true` if it should be skipped under
+reduced motion), and put `data-island="<name>"` on its element.
 
 ## Add a note
 
