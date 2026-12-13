@@ -1,0 +1,10 @@
+node_modules
+dist
+.astro
+.vercel
+.next
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+tmp/
