@@ -315,7 +315,12 @@ const samples = [site.name, ...projects.map((project) => project.data.title), si
     bench.lens.radius = Number(field('radius').value)
     bench.rays = Number(field('rays').value)
     const follow = Number(field('follow').value)
-    lens.set({ lens: bench.lens, rays: bench.rays, follow, drift: field('drift').checked })
+    lens.set({
+      lens: bench.lens,
+      rays: bench.rays,
+      follow,
+      drift: field('drift').checked ? Infinity : 0,
+    })
 
     for (const name of ['index', 'radius', 'rays', 'follow']) {
       form.querySelector(`[data-for="${name}"]`)!.textContent = field(name).value

@@ -7,8 +7,11 @@ export type LensSettings = {
   rays?: number
   /** How far the lens follows the pointer. 0 turns it off, 1 is the default. */
   follow?: number
-  /** Slow idle movement when the pointer is still or absent. */
-  drift?: boolean
+  /**
+   * How long the lens moves by itself when it first comes into view, in ms.
+   * 0 turns it off; Infinity keeps it going (used on /lab, where a checkbox stops it).
+   */
+  drift?: number
 }
 
 export type LensControls = {
@@ -21,8 +24,10 @@ const SHIFT_X = 14
 const SHIFT_Y = 7
 // Time for the lens to cover about two thirds of the way to its target.
 const EASE_MS = 220
-// The idle movement starts once the pointer has been still for this long.
+// The lens goes back to rest once the pointer has been still for this long.
 const IDLE_MS = 2500
+// Movement that starts by itself must stop by itself within five seconds (WCAG 2.2.2).
+const DRIFT_MS = 4000
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
@@ -33,7 +38,9 @@ export function mount(svg: SVGSVGElement, options: { motion?: boolean } = {}): L
   const glass = svg.querySelector<SVGPathElement>('.glass')!
 
   let follow = 1
-  let drift = true
+  let drift = DRIFT_MS
+  // When the lens first came into view: the idle movement is timed from there.
+  let seenAt = -1
   const offset = { x: 0, y: 0 }
   const pointer = { x: 0, y: 0, at: -Infinity, seen: false }
   let frame = 0
@@ -54,9 +61,12 @@ export function mount(svg: SVGSVGElement, options: { motion?: boolean } = {}): L
     glass.setAttribute('d', lensOutline(bench.lens))
   }
 
-  // Where the lens should be right now, from the pointer or from the idle movement.
+  const following = (now: number) => pointer.seen && follow > 0 && now - pointer.at < IDLE_MS
+  const drifting = (now: number) => seenAt >= 0 && now - seenAt < drift
+
+  // Where the lens should be right now: led by the pointer, moving by itself, or at rest.
   function target(now: number) {
-    if (pointer.seen && follow > 0 && now - pointer.at < IDLE_MS) {
+    if (following(now)) {
       const box = svg.getBoundingClientRect()
       const nx = (pointer.x - (box.left + box.width / 2)) / (window.innerWidth / 2)
       const ny = (pointer.y - (box.top + box.height / 2)) / (window.innerHeight / 2)
@@ -65,10 +75,11 @@ export function mount(svg: SVGSVGElement, options: { motion?: boolean } = {}): L
         y: clamp(ny * follow, -1, 1) * SHIFT_Y,
       }
     }
-    if (!drift) return { x: 0, y: 0 }
+    if (!drifting(now)) return { x: 0, y: 0 }
+    const elapsed = now - seenAt
     return {
-      x: Math.sin(now / 4100) * SHIFT_X * 0.45,
-      y: Math.sin(now / 5300 + 1) * SHIFT_Y * 0.45,
+      x: Math.sin(elapsed / 4100) * SHIFT_X * 0.45,
+      y: Math.sin(elapsed / 5300) * SHIFT_Y * 0.45,
     }
   }
 
@@ -84,6 +95,10 @@ export function mount(svg: SVGSVGElement, options: { motion?: boolean } = {}): L
       offset.x += dx
       offset.y += dy
       draw()
+    } else if (!following(now) && !drifting(now)) {
+      // Back at rest, and nothing asks for movement: stop until the pointer moves again.
+      frame = 0
+      return
     }
     frame = requestAnimationFrame(tick)
   }
@@ -106,6 +121,7 @@ export function mount(svg: SVGSVGElement, options: { motion?: boolean } = {}): L
     pointer.y = event.clientY
     pointer.at = performance.now()
     pointer.seen = true
+    start()
   }
 
   const onVisibility = () => (document.hidden ? stop() : start())
@@ -113,6 +129,7 @@ export function mount(svg: SVGSVGElement, options: { motion?: boolean } = {}): L
   // The loop only runs while the picture is on screen.
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
+    if (visible && seenAt < 0) seenAt = performance.now()
     if (visible) start()
     else stop()
   })
@@ -130,6 +147,7 @@ export function mount(svg: SVGSVGElement, options: { motion?: boolean } = {}): L
       if (settings.follow !== undefined) follow = settings.follow
       if (settings.drift !== undefined) drift = settings.drift
       draw()
+      start()
     },
     destroy() {
       stop()
