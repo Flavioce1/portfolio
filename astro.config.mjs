@@ -16,6 +16,9 @@ const site =
 export default defineConfig({
   site,
   compressHTML: true,
+  // The style sheets are written into each page, so they cost no extra request before the
+  // first paint. They are a few kB, except on a note, which also carries KaTeX's (30 kB).
+  build: { inlineStylesheets: 'always' },
   integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/lab') })],
   markdown: {
     // remark-math + rehype-katex give LaTeX support in notes ($...$ and $$...$$).
