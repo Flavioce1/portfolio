@@ -6,7 +6,7 @@ type Token = [text: string, ids: number[]]
 export type TokenSettings = {
   /** Delay between two pieces lighting up, in ms. */
   step?: number
-  /** Strength of the background colour, in percent. */
+  /** Strength of the background color, in percent. */
   tint?: number
   /** How long the tokens stay visible after a tap, in ms. */
   hold?: number
@@ -36,7 +36,7 @@ export function mount(element: HTMLElement, { motion = true }: { motion?: boolea
       return span
     })
 
-    // The IDs, in the same order and colours as the pieces. Hidden from screen readers.
+    // The IDs, in the same order and colors as the pieces. Hidden from screen readers.
     const ids = document.createElement('span')
     ids.className = 'ids'
     ids.setAttribute('aria-hidden', 'true')
@@ -61,7 +61,7 @@ export function mount(element: HTMLElement, { motion = true }: { motion?: boolea
 
   function restore() {
     // Leave the pieces in place while the visitor is selecting them: swapping the
-    // text back would drop the selection. Without the colours they look the same.
+    // text back would drop the selection. Without the colors they look the same.
     if (element.classList.contains('on') || selectionInside()) return
     element.textContent = text
   }

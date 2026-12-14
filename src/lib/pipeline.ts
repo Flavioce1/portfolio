@@ -10,7 +10,7 @@ export interface Step {
   gate?: boolean
 }
 
-/** A step once placed. `x` and `y` are the centre of its box. */
+/** A step once placed. `x` and `y` are the center of its box. */
 export interface Node extends Step {
   x: number
   y: number
@@ -65,7 +65,7 @@ export function layout(steps: Step[]): Layout {
   })
 
   const nodes = placed.flat()
-  // The track goes through one point per step: its centre, or the corner of a turn.
+  // The track goes through one point per step: its center, or the corner of a turn.
   const track: Point[] = nodes.map((node) => [node.x, node.y])
   const edges: Layout['edges'] = []
   let index = 0

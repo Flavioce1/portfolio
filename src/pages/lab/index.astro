@@ -118,7 +118,7 @@ const samples = [site.name, ...projects.map((project) => project.data.title), si
       </label>
       <label>
         <span>
-          Colour strength (%) <output data-for="tint"></output>
+          Color strength (%) <output data-for="tint"></output>
         </span>
         <input type="range" name="tint" min="8" max="40" step="1" value="20" />
       </label>
@@ -292,7 +292,7 @@ const samples = [site.name, ...projects.map((project) => project.data.title), si
   import { mount } from '../../scripts/lens'
   import {
     backFocalDistance,
-    centreThickness,
+    centerThickness,
     paraxialBackFocalDistance,
     rayHeights,
     type Bench,
@@ -323,7 +323,7 @@ const samples = [site.name, ...projects.map((project) => project.data.title), si
 
     // The ray on the axis never bends, so the "innermost" ray is the next one out.
     const heights = rayHeights(bench).filter((y) => y > bench.axisY)
-    show('thickness', centreThickness(bench.lens).toFixed(1))
+    show('thickness', centerThickness(bench.lens).toFixed(1))
     show('paraxial', format(paraxialBackFocalDistance(bench.lens)))
     show('inner', format(backFocalDistance(bench, heights[0])))
     show('outer', format(backFocalDistance(bench, heights[heights.length - 1])))

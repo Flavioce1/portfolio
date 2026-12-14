@@ -2,7 +2,7 @@
 // An element opts in with data-island="<name>".
 //
 // Visitors who asked for reduced motion keep the static picture of anything that
-// moves: nothing is downloaded for it. An effect that only changes colours still
+// moves: nothing is downloaded for it. An effect that only changes colors still
 // loads, and is told to skip its transitions.
 type Island = { mount: (element: never, options: { motion: boolean }) => unknown }
 

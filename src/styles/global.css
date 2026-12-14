@@ -11,7 +11,7 @@
   --accent: light-dark(#1554c0, #8ab4ff);
   --todo-bg: light-dark(#fff1bf, #3a3000);
   --todo-fg: light-dark(#523c00, #ffe08a);
-  /* Colours of the token pieces (Tokens.astro). They repeat every four tokens. */
+  /* Colors of the token pieces (Tokens.astro). They repeat every four tokens. */
   --tok-0: var(--accent);
   --tok-1: light-dark(#a8480a, #f2b35d);
   --tok-2: light-dark(#0b6e66, #5fd0c1);

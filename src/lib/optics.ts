@@ -7,7 +7,7 @@
 export type Vec = { x: number; y: number }
 
 export type Lens = {
-  /** Centre of the lens. */
+  /** Center of the lens. */
   cx: number
   cy: number
   /** Radius of curvature, the same for both faces. */
@@ -46,19 +46,19 @@ export function refract(dir: Vec, normal: Vec, eta: number): Vec | null {
   return { x: eta * dir.x + k * normal.x, y: eta * dir.y + k * normal.y }
 }
 
-/** Sag of a face: how far its centre bulges beyond its edge. */
+/** Sag of a face: how far its center bulges beyond its edge. */
 function sag(lens: Lens): number {
   return lens.radius - Math.sqrt(lens.radius ** 2 - lens.aperture ** 2)
 }
 
 /** Thickness of the lens on its axis. */
-export function centreThickness(lens: Lens): number {
+export function centerThickness(lens: Lens): number {
   return 2 * sag(lens) + lens.edge
 }
 
-/** Centres of the two circles that carry the left and right faces. */
-function faceCentres(lens: Lens): [Vec, Vec] {
-  const half = centreThickness(lens) / 2
+/** Centers of the two circles that carry the left and right faces. */
+function faceCenters(lens: Lens): [Vec, Vec] {
+  const half = centerThickness(lens) / 2
   return [
     { x: lens.cx - half + lens.radius, y: lens.cy },
     { x: lens.cx + half - lens.radius, y: lens.cy },
@@ -69,9 +69,9 @@ function faceCentres(lens: Lens): [Vec, Vec] {
  * Distance along the ray to a circle. A ray that crosses a circle meets it
  * twice: `far` picks the second meeting point instead of the first.
  */
-function hitCircle(from: Vec, dir: Vec, centre: Vec, radius: number, far: boolean): number | null {
-  const ox = from.x - centre.x
-  const oy = from.y - centre.y
+function hitCircle(from: Vec, dir: Vec, center: Vec, radius: number, far: boolean): number | null {
+  const ox = from.x - center.x
+  const oy = from.y - center.y
   const b = ox * dir.x + oy * dir.y
   const disc = b * b - (ox * ox + oy * oy - radius * radius)
   if (disc < 0) return null
@@ -95,7 +95,7 @@ export function traceRay(bench: Bench, y: number): Vec[] {
   const { lens, width } = bench
   const start: Vec = { x: 0, y }
   const dir: Vec = { x: 1, y: 0 }
-  const [c1, c2] = faceCentres(lens)
+  const [c1, c2] = faceCenters(lens)
 
   // First face: air to glass.
   const t1 = hitCircle(start, dir, c1, lens.radius, false)
@@ -140,7 +140,7 @@ export function backFocalDistance(bench: Bench, y: number): number | null {
   if (end.y === exit.y) return null
   const t = (bench.lens.cy - exit.y) / (end.y - exit.y)
   const crossX = exit.x + t * (end.x - exit.x)
-  return crossX - (bench.lens.cx + centreThickness(bench.lens) / 2)
+  return crossX - (bench.lens.cx + centerThickness(bench.lens) / 2)
 }
 
 /**
@@ -149,7 +149,7 @@ export function backFocalDistance(bench: Bench, y: number): number | null {
  */
 export function paraxialBackFocalDistance(lens: Lens): number {
   const { radius: r, index: n } = lens
-  const d = centreThickness(lens)
+  const d = centerThickness(lens)
   const power = (n - 1) * (2 / r - ((n - 1) * d) / (n * r * r))
   const focal = 1 / power
   return focal * (1 - ((n - 1) * d) / (n * r))

@@ -102,7 +102,7 @@ exposed.
 | W′ balance            | Home, under the Borduro thumbnail | `src/lib/wbalance.ts` (model, chart), `src/scripts/wbalance.ts` (time)     |
 
 Reduced motion: an animation that moves keeps its static picture and its script is never
-downloaded. The tokens only change colours, so they still work, without transitions.
+downloaded. The tokens only change colors, so they still work, without transitions.
 
 The packets and the W′ chart run for four seconds when they come into view, then only while their
 project is hovered or holds the keyboard focus (`src/scripts/playback.ts`). How many packets there
