@@ -5,6 +5,7 @@ import { getCollection } from 'astro:content'
 import Base from '../../layouts/Base.astro'
 import LensBench from '../../components/LensBench.astro'
 import PipelineThumb from '../../components/PipelineThumb.astro'
+import WBalanceThumb from '../../components/WBalanceThumb.astro'
 import Tokens from '../../components/Tokens.astro'
 import site from '../../content/site.json'
 import { ENCODING, tokenize } from '../../lib/tokens'
@@ -221,6 +222,70 @@ const samples = [site.name, ...projects.map((project) => project.data.title), si
       </label>
     </form>
   </section>
+  <section class="section" aria-labelledby="wbalance-title">
+    <h2 id="wbalance-title">W′ balance</h2>
+    <p>
+      Critical power (CP) is the power a rider can hold for a long time. Above it, the rider spends a
+      finite reserve of energy, W′. The chart runs the model Borduro uses during a race: each effort
+      above CP drains the reserve by the shaded area, and riding below CP refills it, faster when the
+      power is lower (Skiba's differential model).
+    </p>
+    <p class="muted note">
+      Nothing on this chart is a measurement. The rider (CP 260 W, W′ 18 kJ) is the made-up rider of the
+      example in Borduro's design notes, and the power trace is made up for this chart. It loops every 15
+      minutes of ride.
+    </p>
+
+    <div class="stage wbalance">
+      <WBalanceThumb island={false} />
+    </div>
+
+    <form class="controls mono" id="wbalance-controls">
+      <label>
+        <span>
+          Ride seconds per second <output data-for="scale"></output>
+        </span>
+        <input type="range" name="scale" min="10" max="240" step="10" value="90" />
+      </label>
+      <label>
+        <span>
+          Ride shown (s) <output data-for="span"></output>
+        </span>
+        <input type="range" name="span" min="300" max="900" step="30" value="600" />
+      </label>
+      <label>
+        <span>
+          Critical power (W) <output data-for="cp"></output>
+        </span>
+        <input type="range" name="cp" min="200" max="320" step="5" value="260" />
+      </label>
+      <label>
+        <span>
+          W′ (kJ) <output data-for="wPrime"></output>
+        </span>
+        <input type="range" name="wPrime" min="8" max="30" step="1" value="18" />
+      </label>
+      <label class="check">
+        <input type="checkbox" name="running" checked />
+        <span>Keep the chart running</span>
+      </label>
+    </form>
+
+    <dl class="readout mono">
+      <div>
+        <dt>Lowest balance of the lap</dt>
+        <dd data-out="wbal-low"></dd>
+      </div>
+      <div>
+        <dt>Highest balance of the lap</dt>
+        <dd data-out="wbal-high"></dd>
+      </div>
+    </dl>
+    <p class="muted note">
+      A balance below 0% means the efforts outlast the reserve: the chart then stays on the floor, and in
+      Borduro the coach says the profile underestimates the rider.
+    </p>
+  </section>
 </Base>
 
 <script>
@@ -333,6 +398,35 @@ const samples = [site.name, ...projects.map((project) => project.data.title), si
       form.querySelector(`[data-for="${name}"]`)!.textContent = field(name).value
     }
     for (const thumb of thumbs) thumb.set(settings)
+  }
+  form.addEventListener('input', update)
+  update()
+</script>
+
+<script>
+  import { mount, type WBalanceSettings } from '../../scripts/wbalance'
+
+  const form = document.querySelector<HTMLFormElement>('#wbalance-controls')!
+  const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement
+  const chart = mount(document.querySelector<SVGSVGElement>('.wbalance svg')!, { motion })
+  const percent = (share: number) => `${Math.round(share * 100)}%`
+
+  function update() {
+    const settings: WBalanceSettings = {
+      scale: Number(field('scale').value),
+      span: Number(field('span').value),
+      cp: Number(field('cp').value),
+      wPrime: Number(field('wPrime').value) * 1000,
+      running: field('running').checked,
+    }
+    for (const name of ['scale', 'span', 'cp', 'wPrime']) {
+      form.querySelector(`[data-for="${name}"]`)!.textContent = field(name).value
+    }
+    chart.set(settings)
+    const [low, high] = chart.range()
+    document.querySelector('[data-out="wbal-low"]')!.textContent = percent(low)
+    document.querySelector('[data-out="wbal-high"]')!.textContent = percent(high)
   }
   form.addEventListener('input', update)
   update()
@@ -470,5 +564,8 @@ const samples = [site.name, ...projects.map((project) => project.data.title), si
   .pipelines figcaption {
     margin-top: 0.4rem;
     font-size: 0.78rem;
+  }
+  .wbalance {
+    max-width: 30rem;
   }
 </style>

@@ -16,6 +16,7 @@ pipeline:
   - label: LLM
   - label: voice
 thumbAlt: "Data flow of Borduro: Bluetooth sensors feed a deterministic engine on the rider's computer. Only an allow-listed set of facts reaches the language model, and its answer is read aloud."
+figure: w-balance
 ---
 
 The code computes and the model only rephrases. Every number comes from deterministic, unit-tested

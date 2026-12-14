@@ -34,18 +34,18 @@ Open Graph image.
 
 ## Where things are
 
-| Path                                             | What it holds                                              |
-| ------------------------------------------------ | ---------------------------------------------------------- |
-| `src/content/site.json`                          | Name, tagline, introduction, links, certificates           |
-| `src/content/now.md`                             | The "Now" section and its date                             |
-| `src/content/projects/`                          | One Markdown file per project                              |
-| `src/content/experience.json`, `education.json`  | The two timelines                                          |
-| `src/content/notes/`                             | Technical notes (Markdown or MDX)                          |
-| `src/content.config.ts`                          | The schema of each collection                              |
-| `src/pages/`                                     | Pages and generated files (`og.png`, `robots.txt`)         |
-| `src/components/`, `src/layouts/`, `src/styles/` | Markup and styles                                          |
-| `src/lib/`                                       | Pure functions: build info, ray tracing, tokens, pipelines |
-| `src/scripts/`                                   | Browser code of the animations                             |
+| Path                                             | What it holds                                                          |
+| ------------------------------------------------ | ---------------------------------------------------------------------- |
+| `src/content/site.json`                          | Name, tagline, introduction, links, certificates                       |
+| `src/content/now.md`                             | The "Now" section and its date                                         |
+| `src/content/projects/`                          | One Markdown file per project                                          |
+| `src/content/experience.json`, `education.json`  | The two timelines                                                      |
+| `src/content/notes/`                             | Technical notes (Markdown or MDX)                                      |
+| `src/content.config.ts`                          | The schema of each collection                                          |
+| `src/pages/`                                     | Pages and generated files (`og.png`, `robots.txt`)                     |
+| `src/components/`, `src/layouts/`, `src/styles/` | Markup and styles                                                      |
+| `src/lib/`                                       | Pure functions: build info, ray tracing, tokens, pipelines, W′ balance |
+| `src/scripts/`                                   | Browser code of the animations                                         |
 
 ## Add a project
 
@@ -70,6 +70,7 @@ pipeline: # the data flow drawn in the thumbnail: 2 to 6 steps, 12 characters at
     gate: true # drawn as a dashed box: where data is filtered (one gate at most)
   - label: output
 thumbAlt: 'Data flow of the project: ...' # text alternative of the thumbnail
+figure: w-balance # optional: an extra figure under the thumbnail (only `w-balance` exists)
 ---
 
 A short paragraph with more detail.
@@ -93,18 +94,22 @@ Each animation starts as static HTML or SVG written at build time. A small scrip
 when the element scrolls into view. Every animation also runs alone on `/lab`, with its settings
 exposed.
 
-| Animation             | Where                         | Code                                                                       |
-| --------------------- | ----------------------------- | -------------------------------------------------------------------------- |
-| Lens and rays         | Home, header                  | `src/lib/optics.ts` (Snell's law), `src/scripts/lens.ts` (motion)          |
-| Tokens on hover       | Home, name and project titles | `src/lib/tokens.ts` (split at build time), `src/scripts/tokens.ts` (hover) |
-| Packets in a pipeline | Home, project thumbnails      | `src/lib/pipeline.ts` (layout, packets), `src/scripts/pipeline.ts` (time)  |
+| Animation             | Where                             | Code                                                                       |
+| --------------------- | --------------------------------- | -------------------------------------------------------------------------- |
+| Lens and rays         | Home, header                      | `src/lib/optics.ts` (Snell's law), `src/scripts/lens.ts` (motion)          |
+| Tokens on hover       | Home, name and project titles     | `src/lib/tokens.ts` (split at build time), `src/scripts/tokens.ts` (hover) |
+| Packets in a pipeline | Home, project thumbnails          | `src/lib/pipeline.ts` (layout, packets), `src/scripts/pipeline.ts` (time)  |
+| W′ balance            | Home, under the Borduro thumbnail | `src/lib/wbalance.ts` (model, chart), `src/scripts/wbalance.ts` (time)     |
 
 Reduced motion: an animation that moves keeps its static picture and its script is never
 downloaded. The tokens only change colours, so they still work, without transitions.
 
-The packets run for four seconds when a thumbnail comes into view, then only while its project is
-hovered or holds the keyboard focus. How many packets there are, and how many pass a gate, is a
-drawing choice, not a measurement.
+The packets and the W′ chart run for four seconds when they come into view, then only while their
+project is hovered or holds the keyboard focus (`src/scripts/playback.ts`). How many packets there
+are, and how many pass a gate, is a drawing choice, not a measurement.
+
+The W′ chart runs the update rule of Borduro's engine on a made-up rider and a made-up ride: it
+shows how the model behaves, not a recorded race.
 
 The tokens are real: `src/lib/tokens.ts` runs the `o200k_base` encoding (GPT-4o and later OpenAI
 models) when the site is built, and the page ships the resulting IDs. The tokenizer itself, about

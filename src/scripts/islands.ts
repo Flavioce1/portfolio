@@ -10,6 +10,7 @@ const loaders: Record<string, { load: () => Promise<Island>; moves: boolean }> =
   lens: { load: () => import('./lens'), moves: true },
   tokens: { load: () => import('./tokens'), moves: false },
   pipeline: { load: () => import('./pipeline'), moves: true },
+  wbalance: { load: () => import('./wbalance'), moves: true },
 }
 
 const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches

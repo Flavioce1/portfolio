@@ -4,13 +4,14 @@ import type { CollectionEntry } from 'astro:content'
 import { render } from 'astro:content'
 import PipelineThumb from './PipelineThumb.astro'
 import Tokens from './Tokens.astro'
+import WBalanceThumb from './WBalanceThumb.astro'
 import Todo from './Todo.astro'
 
 interface Props {
   project: CollectionEntry<'projects'>
 }
 const { project } = Astro.props
-const { title, summary, period, status, tags, links, pipeline, thumbAlt, todo } = project.data
+const { title, summary, period, status, tags, links, pipeline, thumbAlt, figure, todo } = project.data
 const { Content } = await render(project)
 
 const linkList = [
@@ -58,15 +59,39 @@ const linkList = [
       </p>
     ))}
   </div>
+  {figure === 'w-balance' && (
+    <figure class="project-figure">
+      <WBalanceThumb />
+      <figcaption class="mono muted">W′ balance · made-up ride</figcaption>
+    </figure>
+  )}
 </article>
 
 <style>
+  /* Left column: the thumbnail, then the extra figure if there is one.
+     Right column: the text, as tall as both. */
   .project {
     display: grid;
     grid-template-columns: 13rem minmax(0, 1fr);
-    gap: 1.5rem;
+    grid-template-rows: auto 1fr;
+    gap: 0.9rem 1.5rem;
     align-items: start;
     padding-block: 1.25rem;
+  }
+  .project-thumb {
+    grid-area: 1 / 1;
+  }
+  .project-body {
+    grid-area: 1 / 2 / span 2;
+  }
+  .project-figure {
+    grid-area: 2 / 1;
+    margin: 0;
+  }
+  .project-figure figcaption {
+    margin-top: 0.35rem;
+    font-size: 0.7rem;
+    line-height: 1.4;
   }
   .project + .project {
     border-top: 1px dashed var(--line);
@@ -124,11 +149,19 @@ const linkList = [
     margin: 0.6rem 0 0;
   }
   @media (max-width: 40rem) {
+    /* One column: thumbnail, text, then the extra figure. */
     .project {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
       gap: 0.9rem;
     }
-    .project-thumb {
+    .project-thumb,
+    .project-body,
+    .project-figure {
+      grid-area: auto;
+    }
+    .project-thumb,
+    .project-figure {
       max-width: 22rem;
     }
   }

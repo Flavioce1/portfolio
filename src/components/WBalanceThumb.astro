@@ -1,0 +1,111 @@
+---
+// A second kind of thumbnail: the W′ balance model that Borduro runs during a race.
+// Power on top, with critical power (CP) as a dashed line; the reserve below. Each effort
+// above CP drains the reserve by the shaded area, and riding below CP refills it slowly.
+// Like the pipelines, the picture is complete without JavaScript: it is the first frame
+// of the animation. src/scripts/wbalance.ts then scrolls the chart.
+import { balanceScale, chart, cpLine, DEMO, PLOT, ride, VIEW } from '../lib/wbalance'
+
+interface Props {
+  /** Set to false when a page mounts the animation itself (see /lab). */
+  island?: boolean
+}
+const { island = true } = Astro.props
+
+const lap = ride(DEMO.rider, DEMO.segments)
+const { power, spent, balance, reserve, now } = chart(lap, DEMO.start, DEMO.span)
+const cp = cpLine(DEMO.rider)
+const label = PLOT.left - 5
+const alt =
+  'Chart of the W′ balance model used in Borduro, on a made-up ride: each effort above critical power drains the energy reserve, and riding below it lets the reserve recover slowly.'
+---
+
+<svg
+  class="thumb"
+  viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
+  role="img"
+  aria-label={alt}
+  data-island={island ? 'wbalance' : undefined}
+>
+  <g class="scale">
+    <line class="cp" x1={PLOT.left} x2={PLOT.right} y1={cp} y2={cp}></line>
+    <line x1={PLOT.left} x2={PLOT.right} y1={balanceScale.full} y2={balanceScale.full}></line>
+    <line
+      class="floor"
+      x1={PLOT.left}
+      x2={PLOT.right}
+      y1={balanceScale.empty}
+      y2={balanceScale.empty}
+    ></line>
+  </g>
+  <g class="labels" text-anchor="end" dominant-baseline="central">
+    <text x={label} y="20">
+      power
+    </text>
+    <text class="cp-label" x={label} y={cp}>
+      CP
+    </text>
+    <text x={label} y={(balanceScale.full + balanceScale.empty) / 2}>
+      W′
+    </text>
+  </g>
+  <path class="spent" d={spent}></path>
+  <path class="power" d={power}></path>
+  <path class="reserve" d={reserve}></path>
+  <path class="balance" d={balance}></path>
+  <circle class="now-power" cx={now.x} cy={now.power} r="2.2"></circle>
+  <circle class="now-balance" cx={now.x} cy={now.balance} r="2.2"></circle>
+</svg>
+
+<style>
+  .thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .scale line {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    stroke-dasharray: 1 3;
+  }
+  .scale .cp {
+    stroke: var(--muted);
+    stroke-dasharray: 4 3;
+  }
+  .scale .floor {
+    stroke-dasharray: none;
+  }
+  .labels text {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    fill: var(--muted);
+  }
+  .power {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+  }
+  /* Same colour for the energy spent above CP and for the reserve it comes from. */
+  .spent {
+    fill: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .reserve {
+    fill: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .balance {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+  .now-power {
+    fill: var(--fg);
+  }
+  .now-balance {
+    fill: var(--accent);
+  }
+</style>

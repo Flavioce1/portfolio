@@ -36,6 +36,11 @@ const projects = defineCollection({
       }),
     /** Text alternative of the thumbnail. */
     thumbAlt: z.string(),
+    /**
+     * An extra figure under the thumbnail, from the ones the site knows how to draw:
+     * `w-balance` is the chart of the W′ balance model.
+     */
+    figure: z.enum(['w-balance']).optional(),
     /** Open questions, shown on the page until they are answered. */
     todo: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
