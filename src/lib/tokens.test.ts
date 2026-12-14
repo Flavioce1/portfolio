@@ -11,7 +11,7 @@ describe('tokenize', () => {
     for (const text of [
       'Flavien Hue',
       'From lenses to LLMs',
-      'Aesthetic Unicode Dataset',
+      'Heart Disease Prediction',
       'café 👓 naïve',
     ]) {
       expect(join(text)).toBe(text)
