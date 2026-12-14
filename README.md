@@ -3,6 +3,8 @@
 Personal site of Flavien Hue: one static page with projects, experience and education, plus
 technical notes.
 
+Live at <https://flavienhue.vercel.app>.
+
 ![Home page](docs/screenshot-desktop.png)
 
 ## Stack
@@ -31,6 +33,12 @@ npm test         # unit tests
 Set `SITE_URL` to the public address when building for production (for example
 `SITE_URL=https://example.com npm run build`). It is used for canonical links, the sitemap and the
 Open Graph image.
+
+## Deployment
+
+The site is deployed on Vercel: every push to `main` builds and publishes it. `vercel.json` only
+names the framework. When `SITE_URL` is not set, the build uses the production address of the Vercel
+project.
 
 ## Where things are
 
