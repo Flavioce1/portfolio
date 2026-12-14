@@ -34,6 +34,12 @@ Set `SITE_URL` to the public address when building for production (for example
 `SITE_URL=https://example.com npm run build`). It is used for canonical links, the sitemap and the
 Open Graph image.
 
+## CV
+
+The CV is written in LaTeX in `cv/cv.tex`. `npm run cv` compiles it to `public/cv.pdf` with
+[Tectonic](https://tectonic-typesetting.github.io) (`brew install tectonic` on macOS). The PDF is
+committed, so the site builds without LaTeX.
+
 ## Deployment
 
 The site is deployed on Vercel: every push to `main` builds and publishes it. `vercel.json` only

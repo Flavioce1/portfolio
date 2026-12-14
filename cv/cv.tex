@@ -1,0 +1,128 @@
+% CV of Flavien Hue.
+% Build: npm run cv   (runs Tectonic and writes public/cv.pdf)
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage[left=0.6in,right=0.6in,top=0.45in,bottom=0.5in]{geometry}
+\usepackage{fontspec} % Latin Modern, with text that copies and parses correctly
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{pdftitle={Flavien Hue - CV}, pdfauthor={Flavien Hue}}
+
+\pagestyle{empty}
+\raggedbottom
+\raggedright
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{0in}
+
+% Section title: small capitals with a rule under it.
+\titleformat{\section}{\vspace{-4pt}\scshape\raggedright\large}{}{0em}{}[\titlerule\vspace{-5pt}]
+
+% Date of the build, as "Dec 14, 2026".
+\newcommand{\shortdate}{%
+  \ifcase\month\or Jan\or Feb\or Mar\or Apr\or May\or Jun\or Jul\or Aug\or Sep\or Oct\or Nov\or Dec\fi
+  \ \number\day, \number\year}
+
+% One entry: name and place on the first row, role and dates on the second.
+\newcommand{\resumeSubheading}[4]{%
+  \vspace{1pt}\item
+  \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & #2 \\
+    \hspace{8pt}{\small #3} & {\small #4} \\
+  \end{tabular*}\vspace{-7pt}}
+
+% A second role inside the same entry.
+\newcommand{\resumeSubSubheading}[2]{%
+  \item
+  \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+    \hspace{8pt}{\small #1} & {\small #2} \\
+  \end{tabular*}\vspace{-7pt}}
+
+\newcommand{\resumeItem}[1]{\item\small{#1 \vspace{-2pt}}}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.45in]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\begin{document}
+
+{\hfill\footnotesize\color{gray}\shortdate}
+
+\begin{center}
+  {\Huge Flavien Hue} \\ \vspace{5pt}
+  {\small \href{mailto:flavien.hue@colorado.edu}{flavien.hue@colorado.edu} $|$ France} \\
+  {\small \href{https://www.linkedin.com/in/flavienhue}{linkedin.com/in/flavienhue} $|$
+    \href{https://github.com/Flavioce1}{github.com/Flavioce1}}
+\end{center}
+
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {University of Colorado Boulder}{Online, from France}
+    {Online M.S. in Computer Science + Graduate Certificate in AI}{Nov 2026 -- Mar 2028}
+  \resumeSubheading
+    {CFA Pasteur}{Reims, France}
+    {BTS Opticien Lunetier, two-year degree in Optics, EQF level 5 (apprenticeship)}{2021 -- 2023}
+  \resumeSubheading
+    {CFA Saint-Michel}{Nancy, France}
+    {BTS in Refrigeration and Air Conditioning, two-year degree, EQF level 5 (apprenticeship)}{2019 -- 2021}
+\resumeSubHeadingListEnd
+
+\section{Experience}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Optic 2000 (SARL H2C)}{Clamecy, France}
+    {Optician, full-time}{Sep 2023 -- Present}
+  \resumeSubSubheading
+    {Apprentice Optician}{Sep 2021 -- Aug 2023}
+  \resumeItemListStart
+    \resumeItem{Fit prescription eyewear (precise lens centering, frame mounting, repair), perform eye exams and
+      advise customers on lens selection.}
+    \resumeItem{Built Lensquiv, an internal web tool for the sales staff that guides lens choice for a
+      prescription and computes each eye's insurer lens category (VU1--VU7, VM1--VM7, 100\% Santé V01--V04).}
+  \resumeItemListEnd
+  \resumeSubheading
+    {Engie Axima}{Strasbourg, France}
+    {Apprentice Refrigeration Technician}{Sep 2019 -- Aug 2021}
+  \resumeItemListStart
+    \resumeItem{Preventive maintenance and troubleshooting of air handling and refrigeration systems.}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+\section{Projects}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Borduro (\href{https://github.com/Flavioce1/borduro}{github.com/Flavioce1/borduro})}{TypeScript, open source}
+    {Real-time AI cycling coach for Zwift races (in progress)}{Nov 2026 -- Present}
+  \resumeItemListStart
+    \resumeItem{Answers spoken questions during a race (``can I attack?'') from live power, fatigue and the
+      distance left; the power profile comes from local ride files and, optionally, Strava.}
+    \resumeItem{The code computes and the model only rephrases: every number comes from unit-tested physiology
+      models (critical power, W$'$ balance), and only an allow-listed set of facts reaches the model, which
+      is swappable (hosted API or a local model through Ollama).}
+  \resumeItemListEnd
+  \resumeSubheading
+    {OptikIA (\href{https://optikia.com}{optikia.com})}{Next.js, TypeScript, PostgreSQL, Vercel}
+    {Lens-equivalence engine and AI assistant, in production}{2026 -- Present}
+  \resumeItemListStart
+    \resumeItem{Built a deterministic lens-equivalence engine over 472 lens ranges from 18 manufacturers and
+      4,028 curated equivalence pairs.}
+    \resumeItem{Added an LLM assistant with four database tools, prompt-injection defenses, prompt caching and
+      a 122-case evaluation harness, including multi-turn attacks.}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+\section{Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+  \small\item
+  \textbf{Programming:} Python (CS50x, Python for Everybody), TypeScript, SQL \\[2pt]
+  \textbf{AI and tools:} LLM applications (tool-calling, evaluation), local inference (Ollama), Claude Code,
+  Next.js, Git \\[2pt]
+  \textbf{Languages:} French (native), English (B2) \\[2pt]
+  \textbf{Interests:} Padel, trail running, cycling
+\end{itemize}
+
+\end{document}
