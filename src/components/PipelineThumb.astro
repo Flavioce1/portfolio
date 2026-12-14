@@ -1,65 +1,74 @@
 ---
 // Project thumbnail: the project's data flow, drawn as an SVG at build time from the
-// `pipeline` list of its content file. No image file, no JavaScript.
-// Steps are laid out on a "snake": left to right, then back right to left on the next row.
-interface Step {
-  label: string
-  gate?: boolean
-}
+// `pipeline` list of its content file. No image file.
+// The picture is complete without JavaScript: it is the first frame of the animation.
+// src/scripts/pipeline.ts then moves the packets along the arrows.
+import { FLOW, layout, packetsAt, START, VIEW, type Step } from '../lib/pipeline'
+
 interface Props {
   steps: Step[]
   alt: string
+  /** Set to false when a page mounts the animation itself (see /lab). */
+  island?: boolean
 }
-const { steps, alt } = Astro.props
+const { steps, alt, island = true } = Astro.props
 
-const W = 240
-const H = 150
-const NODE_W = 68
-const NODE_H = 26
-const cols = Math.min(3, steps.length)
-const rows = Math.ceil(steps.length / cols)
-const colW = W / cols
-const rowH = H / rows
+const { nodes, edges, track, gate } = layout(steps)
+const packets = packetsAt(FLOW, track, gate, START)
+const round = (value: number) => Math.round(value * 10) / 10
 
-const nodes = steps.map((step, i) => {
-  const row = Math.floor(i / cols)
-  const inRow = i % cols
-  const col = row % 2 === 0 ? inRow : cols - 1 - inRow
-  return { ...step, x: colW * col + colW / 2, y: rowH * row + rowH / 2 }
-})
-
-// One straight edge between each pair of consecutive steps, from border to border.
-const edges = nodes.slice(1).map((to, i) => {
-  const from = nodes[i]!
-  const dx = Math.sign(to.x - from.x)
-  const dy = Math.sign(to.y - from.y)
-  const x1 = from.x + (dx * NODE_W) / 2
-  const y1 = from.y + (dy * NODE_H) / 2
-  const x2 = to.x - (dx * NODE_W) / 2
-  const y2 = to.y - (dy * NODE_H) / 2
-  // Arrow head: a small triangle whose tip touches the next step.
-  const a = 4
+// Arrow head: a small triangle whose tip touches the next step.
+const HEAD = 4
+const arrows = edges.map(({ from, to }) => {
+  const dx = Math.sign(to[0] - from[0])
+  const dy = Math.sign(to[1] - from[1])
+  const [x, y] = to
   const head =
     dx !== 0
-      ? `${x2},${y2} ${x2 - dx * a},${y2 - a * 0.7} ${x2 - dx * a},${y2 + a * 0.7}`
-      : `${x2},${y2} ${x2 - a * 0.7},${y2 - dy * a} ${x2 + a * 0.7},${y2 - dy * a}`
-  return { d: `M${x1} ${y1} L${x2} ${y2}`, head }
+      ? `${x},${y} ${x - dx * HEAD},${y - HEAD * 0.7} ${x - dx * HEAD},${y + HEAD * 0.7}`
+      : `${x},${y} ${x - HEAD * 0.7},${y - dy * HEAD} ${x + HEAD * 0.7},${y - dy * HEAD}`
+  return { d: `M${round(from[0])} ${round(from[1])} L${round(x)} ${round(y)}`, head }
+})
+
+// What the script needs to move the packets: the line they follow and where the gate is.
+const flow = JSON.stringify({
+  track: track.map(([x, y]) => [round(x), round(y)]),
+  gate: gate === null ? null : round(gate),
 })
 ---
 
-<svg class="thumb" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
+<svg
+  class="thumb"
+  viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
+  role="img"
+  aria-label={alt}
+  data-island={island ? 'pipeline' : undefined}
+  data-flow={flow}
+>
   <g class="edges">
-    {edges.map((edge) => (
+    {arrows.map((arrow) => (
       <>
-        <path d={edge.d} />
-        <polygon points={edge.head} />
+        <path d={arrow.d} />
+        <polygon points={arrow.head} />
       </>
+    ))}
+  </g>
+  {/* Drawn under the boxes: a packet disappears into a step and comes out of it. */}
+  <g class="packets" aria-hidden="true">
+    {packets.map((packet) => (
+      <circle class:list={{ passed: packet.passed }} cx={round(packet.x)} cy={round(packet.y)} r="2.2" />
     ))}
   </g>
   {nodes.map((node) => (
     <g class:list={['node', { gate: node.gate }]}>
-      <rect x={node.x - NODE_W / 2} y={node.y - NODE_H / 2} width={NODE_W} height={NODE_H} rx="4" />
-      <text x={node.x} y={node.y} text-anchor="middle" dominant-baseline="central">
+      <rect
+        x={round(node.x - node.width / 2)}
+        y={round(node.y - node.height / 2)}
+        width={round(node.width)}
+        height={node.height}
+        rx="4"
+      />
+      <text x={round(node.x)} y={round(node.y)} text-anchor="middle" dominant-baseline="central">
         {node.label}
       </text>
     </g>
@@ -82,6 +91,14 @@ const edges = nodes.slice(1).map((to, i) => {
   }
   .edges polygon {
     fill: var(--line-strong);
+  }
+  /* The script adds and removes circles, so they are styled from their group. */
+  .packets :global(circle) {
+    fill: var(--muted);
+  }
+  /* Past the gate, or in a pipeline without one. */
+  .packets :global(circle.passed) {
+    fill: var(--accent);
   }
   .node rect {
     fill: var(--bg);

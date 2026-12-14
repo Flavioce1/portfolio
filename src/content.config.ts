@@ -23,11 +23,17 @@ const projects = defineCollection({
         writeup: z.url().optional(),
       })
       .default({}),
-    /** The data flow drawn in the thumbnail: 2 to 6 short steps. */
+    /**
+     * The data flow drawn in the thumbnail: 2 to 6 short steps.
+     * `gate: true` marks the one step that filters the data, if there is one.
+     */
     pipeline: z
       .array(z.object({ label: z.string().max(12), gate: z.boolean().default(false) }))
       .min(2)
-      .max(6),
+      .max(6)
+      .refine((steps) => steps.filter((step) => step.gate).length <= 1, {
+        message: 'A pipeline has one gate at most.',
+      }),
     /** Text alternative of the thumbnail. */
     thumbAlt: z.string(),
     /** Open questions, shown on the page until they are answered. */

@@ -4,6 +4,7 @@
 import { getCollection } from 'astro:content'
 import Base from '../../layouts/Base.astro'
 import LensBench from '../../components/LensBench.astro'
+import PipelineThumb from '../../components/PipelineThumb.astro'
 import Tokens from '../../components/Tokens.astro'
 import site from '../../content/site.json'
 import { ENCODING, tokenize } from '../../lib/tokens'
@@ -173,6 +174,53 @@ const samples = [site.name, ...projects.map((project) => project.data.title), si
       <span class="tokens" id="free-out" data-tokens="[]" data-encoding={ENCODING}></span>
     </p>
   </section>
+  <section class="section" aria-labelledby="pipeline-title">
+    <h2 id="pipeline-title">Packets in a pipeline</h2>
+    <p>
+      Each project thumbnail draws the data flow of the project, and packets travel along its arrows. A
+      packet disappears into a step and comes out on the other side. A step with a dashed border is a
+      gate: in Borduro, raw ride data stops there and only validated facts go on to the language model.
+    </p>
+    <p class="muted note">
+      On the home page the stream runs for a few seconds when a thumbnail comes into view, then while the
+      project is hovered or holds the keyboard focus. The number of packets is a drawing choice, not a
+      measurement.
+    </p>
+
+    <div class="stage pipelines">
+      {projects.map((project) => (
+        <figure>
+          <PipelineThumb steps={project.data.pipeline} alt={project.data.thumbAlt} island={false} />
+          <figcaption class="mono muted">{project.data.title}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <form class="controls mono" id="pipeline-controls">
+      <label>
+        <span>
+          Speed (units per second) <output data-for="speed"></output>
+        </span>
+        <input type="range" name="speed" min="10" max="90" step="2" value="36" />
+      </label>
+      <label>
+        <span>
+          Distance between packets <output data-for="gap"></output>
+        </span>
+        <input type="range" name="gap" min="14" max="60" step="2" value="30" />
+      </label>
+      <label>
+        <span>
+          Through the gate: one packet in <output data-for="keep"></output>
+        </span>
+        <input type="range" name="keep" min="1" max="6" step="1" value="3" />
+      </label>
+      <label class="check">
+        <input type="checkbox" name="running" checked />
+        <span>Keep the stream running</span>
+      </label>
+    </form>
+  </section>
 </Base>
 
 <script>
@@ -261,6 +309,33 @@ const samples = [site.name, ...projects.map((project) => project.data.title), si
     split()
     input.focus()
   })
+</script>
+
+<script>
+  import { mount, type PipelineSettings } from '../../scripts/pipeline'
+
+  const form = document.querySelector<HTMLFormElement>('#pipeline-controls')!
+  const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement
+
+  const thumbs = [...document.querySelectorAll<SVGSVGElement>('.pipelines svg')].map((svg) =>
+    mount(svg, { motion }),
+  )
+
+  function update() {
+    const settings: PipelineSettings = {
+      speed: Number(field('speed').value),
+      gap: Number(field('gap').value),
+      keep: Number(field('keep').value),
+      running: field('running').checked,
+    }
+    for (const name of ['speed', 'gap', 'keep']) {
+      form.querySelector(`[data-for="${name}"]`)!.textContent = field(name).value
+    }
+    for (const thumb of thumbs) thumb.set(settings)
+  }
+  form.addEventListener('input', update)
+  update()
 </script>
 
 <style>
@@ -383,5 +458,17 @@ const samples = [site.name, ...projects.map((project) => project.data.title), si
   .free-out {
     min-height: 1.5rem;
     margin-top: 1.25rem;
+  }
+  .pipelines {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 1rem;
+  }
+  .pipelines figure {
+    margin: 0;
+  }
+  .pipelines figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
   }
 </style>
