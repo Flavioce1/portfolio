@@ -4,6 +4,7 @@ import '../styles/global.css'
 import serifUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url'
 import serifItalicUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2?url'
 import monoUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
+import CommandPalette from '../components/CommandPalette.astro'
 import ThemeToggle from '../components/ThemeToggle.astro'
 import site from '../content/site.json'
 import { builtAt, commit, formatDate } from '../lib/build'
@@ -84,7 +85,10 @@ const fontFaces = `
             ))}
           </ul>
         </nav>
-        <ThemeToggle />
+        <div class="tools">
+          <CommandPalette />
+          <ThemeToggle />
+        </div>
       </div>
 
       <main id="main">
@@ -108,6 +112,7 @@ const fontFaces = `
     </div>
     <script>
       import '../scripts/islands'
+      import '../scripts/hello'
     </script>
   </body>
 </html>
@@ -120,6 +125,11 @@ const fontFaces = `
     gap: 1rem;
     min-height: 2.25rem;
     padding-block: 1rem;
+  }
+  .tools {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
   }
   nav ul {
     list-style: none;

@@ -45,7 +45,7 @@ Open Graph image.
 | `src/pages/`                                     | Pages and generated files (`og.png`, `robots.txt`)                     |
 | `src/components/`, `src/layouts/`, `src/styles/` | Markup and styles                                                      |
 | `src/lib/`                                       | Pure functions: build info, ray tracing, tokens, pipelines, W′ balance |
-| `src/scripts/`                                   | Browser code of the animations                                         |
+| `src/scripts/`                                   | Browser code: animations, command palette, console note                |
 
 ## Add a project
 
@@ -118,6 +118,15 @@ models) when the site is built, and the page ships the resulting IDs. The tokeni
 To add one: write its script in `src/scripts/` with an exported `mount(element, { motion })`
 function, register it in `src/scripts/islands.ts` (with `moves: true` if it should be skipped under
 reduced motion), and put `data-island="<name>"` on its element.
+
+## Command palette
+
+`Cmd+K` (`Ctrl+K` on Windows and Linux), or the "Go to" button of the top bar, opens a search box
+that jumps to a section, a project or a link. Its list is written at build time from
+`src/content/` by `src/components/CommandPalette.astro`: a new project appears in it without any
+code change. `src/scripts/palette.ts` filters the list and handles the keyboard.
+
+`src/scripts/hello.ts` prints a short note in the browser console about how the page works.
 
 ## Add a note
 
