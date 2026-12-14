@@ -20,4 +20,5 @@ The equivalence tool is deterministic: from a lens reference, it returns the cor
 from another manufacturer, with an attribute-by-attribute comparison. The curated catalog holds 472
 lens ranges from 18 manufacturers and 4,028 equivalence pairs (counted in August 2026). The assistant
 queries the same catalog through four database tools. Its guardrails are covered by a 122-case
-evaluation set that is replayed when the system prompt changes. The repository is private.
+evaluation set that is replayed when the system prompt changes. It has 10+ registered users so far, and
+most visits go to the free equivalence tool. The repository is private.
